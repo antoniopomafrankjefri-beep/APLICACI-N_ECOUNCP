@@ -19,6 +19,10 @@ import { EducationGuide } from './components/Education/EducationGuide';
 import { SurveyExportModal } from './components/FieldSurvey/SurveyExportModal';
 import { BottomNav, ActiveTab } from './components/Navigation/BottomNav';
 import { WelcomeScreen } from './components/WelcomeScreen';
+import { MiParticipacion } from './components/Participation/MiParticipacion';
+import { RegistroParticipacion } from './components/Registration/RegistroParticipacion';
+import { IncidentReportModal } from './components/Incident/IncidentReportModal';
+import { MisReportes } from './components/Incident/MisReportes';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useI18n } from './hooks/useI18n';
 import { haversineDistance } from './utils/distance';
@@ -26,6 +30,24 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TopControls } from './components/TopControls';
 import { usePWAInstall } from './hooks/usePWAInstall';
+
+// Drawer pages
+import {
+  ThemeSettingsPage,
+  LanguageSettingsPage,
+  NotificationsSettingsPage,
+  PrivacySettingsPage,
+  FAQPage,
+  TutorialPage,
+  ContactPage,
+  CreditsPage,
+  VersionPage,
+  SharePage,
+  LegalPage,
+  GlossaryPage,
+  TipsPage,
+  ChatbotPage,
+} from './components/DrawerPages/DrawerPages';
 
 export default function App() {
   // Language and translations
@@ -50,6 +72,11 @@ export default function App() {
   // Navigation and filtering state
   const [activeTab, setActiveTab] = useState<ActiveTab>('classifier');
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+  const [showIncidentModal, setShowIncidentModal] = useState(false);
+  const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
+  
+  // Reopen drawer state
+  const [reopenDrawer, setReopenDrawer] = useState(false);
 
   // PWA Install state
   const { isInstallable, isInstalled, install } = usePWAInstall();
@@ -66,6 +93,21 @@ export default function App() {
       const hasSeenWelcome = sessionStorage.getItem('ecouncp_welcome_shown');
       if (hasSeenWelcome) {
         setShowWelcome(false);
+      }
+    } catch (error) {
+      console.warn('No se pudo consultar sessionStorage:', error);
+    }
+  }, []);
+
+  // Check if drawer should be reopened (from returning from drawer pages)
+  useEffect(() => {
+    try {
+      const shouldReopen = sessionStorage.getItem('ecouncp_reopen_drawer');
+      if (shouldReopen) {
+        sessionStorage.removeItem('ecouncp_reopen_drawer');
+        setReopenDrawer(true);
+        // Auto-close after a short delay to let user interact
+        setTimeout(() => setReopenDrawer(false), 5000);
       }
     } catch (error) {
       console.warn('No se pudo consultar sessionStorage:', error);
@@ -287,6 +329,118 @@ export default function App() {
               </div>
             } />
 
+            {/* Mi Participación tab */}
+            <Route path="/mi-participacion" element={
+              <div className="animate-in fade-in duration-150">
+                <MiParticipacion
+                  onClose={() => {
+                    try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
+                  }}
+                />
+              </div>
+            } />
+
+            {/* Registro Participación tab */}
+            <Route path="/registro-participacion" element={
+              <div className="animate-in fade-in duration-150">
+                <RegistroParticipacion
+                  onBack={() => {
+                    try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
+                  }}
+                  onClose={() => {
+                    try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
+                  }}
+                />
+              </div>
+            } />
+
+            {/* Mis Reportes tab */}
+            <Route path="/mis-reportes" element={
+              <div className="animate-in fade-in duration-150">
+                <MisReportes />
+              </div>
+            } />
+
+            {/* Drawer placeholder pages - Configuración */}
+            <Route path="/tema" element={
+              <div className="animate-in fade-in duration-150">
+                <ThemeSettingsPage />
+              </div>
+            } />
+            <Route path="/idioma" element={
+              <div className="animate-in fade-in duration-150">
+                <LanguageSettingsPage />
+              </div>
+            } />
+            <Route path="/notificaciones" element={
+              <div className="animate-in fade-in duration-150">
+                <NotificationsSettingsPage />
+              </div>
+            } />
+            <Route path="/privacidad" element={
+              <div className="animate-in fade-in duration-150">
+                <PrivacySettingsPage />
+              </div>
+            } />
+
+            {/* Drawer placeholder pages - Ayuda */}
+            <Route path="/faq" element={
+              <div className="animate-in fade-in duration-150">
+                <FAQPage />
+              </div>
+            } />
+            <Route path="/tutorial" element={
+              <div className="animate-in fade-in duration-150">
+                <TutorialPage />
+              </div>
+            } />
+            <Route path="/contacto" element={
+              <div className="animate-in fade-in duration-150">
+                <ContactPage />
+              </div>
+            } />
+
+            {/* Drawer placeholder pages - Asistente IA */}
+            <Route path="/chatbot" element={
+              <div className="animate-in fade-in duration-150">
+                <ChatbotPage />
+              </div>
+            } />
+            <Route path="/tips" element={
+              <div className="animate-in fade-in duration-150">
+                <TipsPage />
+              </div>
+            } />
+
+            {/* Drawer placeholder pages - Aprender */}
+            <Route path="/glosario" element={
+              <div className="animate-in fade-in duration-150">
+                <GlossaryPage />
+              </div>
+            } />
+
+            {/* Drawer placeholder pages - Sobre la App */}
+            <Route path="/creditos" element={
+              <div className="animate-in fade-in duration-150">
+                <CreditsPage />
+              </div>
+            } />
+            <Route path="/version" element={
+              <div className="animate-in fade-in duration-150">
+                <VersionPage />
+              </div>
+            } />
+            <Route path="/compartir" element={
+              <div className="animate-in fade-in duration-150">
+                <SharePage />
+              </div>
+            } />
+            <Route path="/legal" element={
+              <div className="animate-in fade-in duration-150">
+                <LegalPage />
+              </div>
+            } />
+
             {/* Redirect root to clasificador */}
             <Route index element={<Navigate to="/clasificador" replace />} />
           </Routes>
@@ -298,12 +452,21 @@ export default function App() {
             const routes: Record<ActiveTab, string> = {
               classifier: '/clasificador',
               map: '/mapa',
-              education: '/educacion',
               survey: '/levantamiento',
             };
-            setActiveTab(tab);
+            if (routes[tab]) {
+              setActiveTab(tab);
+            }
           }}
+          reopenDrawer={reopenDrawer}
           filteredCategoryCount={selectedCategoryId ? eligiblePoints.length : undefined}
+        />
+        {/* Incident Report Modal */}
+        <IncidentReportModal
+          isOpen={showIncidentModal}
+          onClose={() => setShowIncidentModal(false)}
+          points={points.map(p => ({ id: p.id, name: p.name, code: p.code }))}
+          defaultPointId={incidentPointId}
         />
       </div>
     </BrowserRouter>

@@ -411,15 +411,15 @@
   },
   {
     "id": "P14",
-        "code": "P14",
-        "name": "Pabellón A - Acceso Escuela Sociología",
-        "referenceBuilding": "Frente al acceso principal de la Escuela de Sociología",
-        "lat": -12.032486,
-        "lng": -75.236959,
-        "photoUrl": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80",
-        "conservationState": "regular",
-        "accessibility": "nivel",
-        "observations": "Sin techo, despintado",
+    "code": "P14",
+    "name": "Pabellón A - Acceso Escuela Sociología",
+    "referenceBuilding": "Frente al acceso principal de la Escuela de Sociología",
+    "lat": -12.032486,
+    "lng": -75.236959,
+    "photoUrl": "https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo, despintado",
     "bins": [
       {
         "categoryId": "organico",
@@ -586,15 +586,15 @@
   },
   {
     "id": "P20",
-        "code": "P20",
-        "name": "Entrada Facultad de Ingeniería Química",
-        "referenceBuilding": "Entrada FIQ",
-        "lat": -12.0328087,
-        "lng": -75.2383071,
-        "photoUrl": "/images/entrada-fiq-p20.png",
-        "conservationState": "regular",
-        "accessibility": "nivel",
-        "observations": "Techado 3 módulos",
+    "code": "P20",
+    "name": "Entrada Facultad de Ingeniería Química",
+    "referenceBuilding": "Entrada FIQ",
+    "lat": -12.0328087,
+    "lng": -75.2383071,
+    "photoUrl": "/images/entrada-fiq-p20.png",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Techado 3 módulos",
     "bins": [
       {
         "categoryId": "papel_carton",
@@ -1610,6 +1610,1379 @@
         "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P321",
+    "code": "P-321",
+    "name": "Calle Callao - Esquina de Alcides Carrión y Callao",
+    "referenceBuilding": "Esquina de Alcides Carrión y Callao",
+    "lat": -12.0324988,
+    "lng": -75.2395932,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P322",
+    "code": "P-322",
+    "name": "Calle Callao - Esquina de Alcides Carrión y Callao",
+    "referenceBuilding": "Esquina de Alcides Carrión y Callao",
+    "lat": -12.0325162,
+    "lng": -75.2395178,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo y bloqueado:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P323",
+    "code": "P-323",
+    "name": "Calle Loreto - Esquina de Alcides Carrión y Loreto",
+    "referenceBuilding": "Esquina de Alcides Carrión y Loreto",
+    "lat": -12.0323463,
+    "lng": -75.2391135,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P324",
+    "code": "P-324",
+    "name": "Calle Loreto - Esquina de Alcides Carrión y Loreto",
+    "referenceBuilding": "Esquina de Alcides Carrión y Loreto",
+    "lat": -12.0323221,
+    "lng": -75.2390471,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P325",
+    "code": "P-325",
+    "name": "Calle Tacna - Esquina de Alcides Carrión y Tacna",
+    "referenceBuilding": "Esquina de Alcides Carrión y Tacna",
+    "lat": -12.0321683,
+    "lng": -75.238691,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P326",
+    "code": "P-326",
+    "name": "Calle Tacna - Esquina de Alcides Carrión y Tacna",
+    "referenceBuilding": "Esquina de Alcides Carrión y Tacna",
+    "lat": -12.0321437,
+    "lng": -75.2386213,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo y bloqueado:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P327",
+    "code": "P-327",
+    "name": "Calle Chanchamayo - Esquina de Alcides Carrión y Chanchamayo",
+    "referenceBuilding": "Esquina de Alcides Carrión y Chanchamayo",
+    "lat": -12.0319348,
+    "lng": -75.2381663,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P328",
+    "code": "P-328",
+    "name": "Calle Tumbes - Esquina de Alcides Carrión y Tumbes",
+    "referenceBuilding": "Esquina de Alcides Carrión y Tumbes",
+    "lat": -12.0318568,
+    "lng": -75.2378035,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P329",
+    "code": "P-329",
+    "name": "Calle Tumbes - Esquina de Alcides Carrión y Tumbes",
+    "referenceBuilding": "Esquina de Alcides Carrión y Tumbes",
+    "lat": -12.0318263,
+    "lng": -75.2377532,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P330",
+    "code": "P-330",
+    "name": "Campo Deportivo La Victoria - Área de niños",
+    "referenceBuilding": "Área de niños",
+    "lat": -12.0313701,
+    "lng": -75.2384701,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P331",
+    "code": "P-331",
+    "name": "Campo Deportivo La Victoria - Área de niños",
+    "referenceBuilding": "Área de niños",
+    "lat": -12.0312803,
+    "lng": -75.238406,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P332",
+    "code": "P-332",
+    "name": "Campo Deportivo La Victoria - Loza",
+    "referenceBuilding": "Loza",
+    "lat": -12.0309835,
+    "lng": -75.238798,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P333",
+    "code": "P-333",
+    "name": "Campo Deportivo La Victoria - Loza",
+    "referenceBuilding": "Loza",
+    "lat": -12.0308281,
+    "lng": -75.2384771,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P334",
+    "code": "P-334",
+    "name": "Campo Deportivo La Victoria - Loza",
+    "referenceBuilding": "Loza",
+    "lat": -12.0310622,
+    "lng": -75.2383078,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P335",
+    "code": "P-335",
+    "name": "Campo Deportivo La Victoria - Entrada",
+    "referenceBuilding": "Entrada",
+    "lat": -12.031276,
+    "lng": -75.238304,
+    "photoUrl": "https://images.unsplash.com/photo-1517649763962-0c623066013b?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "nivel",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P336",
+    "code": "P-336",
+    "name": "Calle Amazonas - Esquina de Alcides Carrión y Amazonas",
+    "referenceBuilding": "Esquina de Alcides Carrión y Amazonas",
+    "lat": -12.031355,
+    "lng": -75.236405,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio",
+          "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable",
+          "organico",
+          "peligroso"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P337",
+    "code": "P-337",
+    "name": "Calle Arequipa - Esquina de Alcides Carrión y Arequipa",
+    "referenceBuilding": "Esquina de Alcides Carrión y Arequipa",
+    "lat": -12.031508,
+    "lng": -75.236822,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio",
+          "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable",
+          "organico",
+          "peligroso"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P338",
+    "code": "P-338",
+    "name": "Calle Razuri - Esquina de Alcides Carrión y Razuri",
+    "referenceBuilding": "Esquina de Alcides Carrión y Razuri",
+    "lat": -12.031688,
+    "lng": -75.237261,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "rampa",
+    "observations": "Sin techo y bloqueado:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio",
+          "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable",
+          "organico",
+          "peligroso"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P339",
+    "code": "P-339",
+    "name": "Calle Amazonas - Esquina de Alcides Carrión y Amazonas",
+    "referenceBuilding": "Esquina de Alcides Carrión y Amazonas",
+    "lat": -12.01332,
+    "lng": -75.236368,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio",
+          "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable",
+          "organico",
+          "peligroso"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P340",
+    "code": "P-340",
+    "name": "Calle Trujillo - Esquina de JR. Alcides Carrión y JR. Trujillo",
+    "referenceBuilding": "Esquina de JR. Alcides Carrión y JR. Trujillo",
+    "lat": -12.031142,
+    "lng": -75.235994,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "rampa",
+    "observations": "Sin techo, oxidado y bloqueado:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio",
+          "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
       }
     ],
     "active": true

@@ -1,13 +1,16 @@
-import React from 'react';
-import { Wifi, WifiOff, Shield, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { Wifi, WifiOff, Shield, Sparkles, User, LogIn, UserPlus } from 'lucide-react';
 import { useI18n } from '../hooks/useI18n';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { PWAInstallButton } from './PWAInstallButton';
 import { Language } from '../types';
+import { AuthModal } from './Auth/AuthModal';
 
 export const Header: React.FC = () => {
   const { language, setLanguage, t } = useI18n();
   const isOnline = useOnlineStatus();
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   return (
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-neutral-200/80 shadow-xs">
@@ -104,6 +107,16 @@ export const Header: React.FC = () => {
                   )}
                 </div>
 
+                /* Auth Button */}
+                                <button
+                                  onClick={() => { setAuthMode('register'); setShowAuthModal(true); }}
+                                  className="flex items-center gap-1.5 text-[11px] font-semibold px-3 py-1.5 rounded-full border bg-white/15 text-white border-white/30 hover:bg-white/25 transition-colors"
+                                  title={t("auth_login_title")}
+                                >
+                                  <User className="w-3.5 h-3.5" />
+                                  <span>{t("auth_login_button")}</span>
+                                </button>
+
                 {/* Language Selector */}
                 <div className="flex items-center bg-white/10 p-0.5 rounded-lg border border-white/20 text-xs font-semibold backdrop-blur-sm">
                   {(["es", "pt", "en"] as Language[]).map((lang) => (
@@ -128,14 +141,14 @@ export const Header: React.FC = () => {
           {/* Decorative bottom accent */}
           <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-uncp-dorado/50 to-transparent" />
         </div>
+
+        {/* Auth Modal */}
+        <AuthModal
+          isOpen={showAuthModal}
+          onClose={() => setShowAuthModal(false)}
+          defaultMode={authMode}
+        />
       </div>
     </header>
   );
 };
-
-import React from "react";
-import { Wifi, WifiOff, Shield, Sparkles } from "lucide-react";
-import { useI18n } from "../hooks/useI18n";
-import { useOnlineStatus } from "../hooks/useOnlineStatus";
-import { PWAInstallButton } from "./PWAInstallButton";
-import { Language } from "../types";

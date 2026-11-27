@@ -10,6 +10,7 @@ import { DisposalPoint, Category, UserCoords, Language } from '../../types';
 import { UNCP_CAMPUS_CENTER, UNCP_CAMPUS_BOUNDS } from '../../utils/campus';
 import { PointDetailModal } from './PointDetailModal';
 import { OfflineMapFallback } from './OfflineMapFallback';
+import { IncidentReportModal } from '../Incident/IncidentReportModal';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useI18n } from '../../hooks/useI18n';
 import { MapPin, Navigation2, Compass, Layers, AlertCircle, Leaf, Sparkles, Map, Locate, Eye, X } from 'lucide-react';
@@ -55,6 +56,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const [activePoint, setActivePoint] = useState<DisposalPoint | null>(null);
   const [mapMode, setMapMode] = useState<'osm' | 'schematic'>('osm');
   const [showLegend, setShowLegend] = useState(false);
+  const [showIncidentModal, setShowIncidentModal] = useState(false);
+  const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
   const isOnline = useOnlineStatus();
   const { t } = useI18n();
 
@@ -446,8 +449,18 @@ export const CampusMap: React.FC<CampusMapProps> = ({
                 language={language}
                 isNearest={activePoint.id === nearestPointId}
                 onClose={() => setActivePoint(null)}
+                setShowIncidentModal={setShowIncidentModal}
+                setIncidentPointId={setIncidentPointId}
               />
             )}
+
+            {/* Incident Report Modal */}
+            <IncidentReportModal
+              isOpen={showIncidentModal}
+              onClose={() => setShowIncidentModal(false)}
+              points={points.map(p => ({ id: p.id, name: p.name, code: p.code }))}
+              defaultPointId={incidentPointId}
+            />
           </div>
         );
       };

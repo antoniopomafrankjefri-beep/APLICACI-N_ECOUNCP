@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   DisposalPoint,
   Category,
@@ -34,6 +34,8 @@ interface PointDetailModalProps {
   language: Language;
   isNearest?: boolean;
   onClose: () => void;
+  setShowIncidentModal: (show: boolean) => void;
+  setIncidentPointId: (id: string | null) => void;
 }
 
 export const PointDetailModal: React.FC<PointDetailModalProps> = ({
@@ -43,6 +45,8 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
   language,
   isNearest = false,
   onClose,
+  setShowIncidentModal,
+  setIncidentPointId,
 }) => {
   const isOnline = useOnlineStatus();
   const { t } = useI18n();
@@ -98,19 +102,21 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
   const displayImageUrl = photoData.url;
   const isRealPhoto = photoData.source === 'data';
 
-  // Group bins by category and count total bins per category
-  const binsByCategory = new Map<string, { category: Category; quantity: number; binCount: number }>();
-  point.bins.forEach(bin => {
-    const category = categoryMap.get(bin.categoryId);
-    if (!category) return;
-    const existing = binsByCategory.get(bin.categoryId);
-    if (existing) {
-      existing.quantity += bin.quantity;
-      existing.binCount += 1;
-    } else {
-      binsByCategory.set(bin.categoryId, { category, quantity: bin.quantity, binCount: 1 });
-    }
-  });
+  // Group bins by category and count total bins per category - ONLY show bins with quantity > 0
+    const binsByCategory = new Map<string, { category: Category; quantity: number; binCount: number }>();
+    point.bins
+      .filter(bin => bin.quantity > 0)
+      .forEach(bin => {
+        const category = categoryMap.get(bin.categoryId);
+        if (!category) return;
+        const existing = binsByCategory.get(bin.categoryId);
+        if (existing) {
+          existing.quantity += bin.quantity;
+          existing.binCount += 1;
+        } else {
+          binsByCategory.set(bin.categoryId, { category, quantity: bin.quantity, binCount: 1 });
+        }
+      });
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
@@ -275,8 +281,21 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
           )}
 
           {/* Navigation Button - Primary Action */}
-                    <div className="pt-2 space-y-3">
-                      {isOnline && userCoords ? (
+                              <div className="pt-2 space-y-3">
+                                {/* Report Incident Button */}
+                                <button
+                                  onClick={() => {
+                                    setIncidentPointId(point.id);
+                                    setShowIncidentModal(true);
+                                    onClose();
+                                  }}
+                                  className="w-full flex items-center justify-center gap-2.5 py-3 px-5 rounded-xl border-2 border-uncp-dorado/50 bg-white hover:bg-uncp-dorado/5 text-uncp-dorado font-semibold text-base transition-all duration-200"
+                                >
+                                  <AlertCircle className="w-5 h-5" />
+                                  <span>{t('incident_title') || 'Reportar incidencia'}</span>
+                                </button>
+
+                                {isOnline && userCoords ? (
                         <button
                           onClick={handleStartNavigation}
                           className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl bg-green-700 hover:bg-green-600 active:scale-[0.99] text-white font-semibold text-base shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"

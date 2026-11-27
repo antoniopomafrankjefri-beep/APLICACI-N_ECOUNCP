@@ -139,4 +139,106 @@ export const CAMPUS_REFERENCE_SPOTS: CampusReferenceSpot[] = [
     lat: -12.03345,
     lng: -75.23937,
   },
+  // New reference spots from field survey - Batch 1
+  {
+    id: 'spot_calle_callao',
+    name: {
+      es: 'Calle Callao (Esquina Alcides Carrión)',
+      pt: 'Rua Callao (Esquina Alcides Carrión)',
+      en: 'Callao Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0325,
+    lng: -75.2396,
+  },
+  {
+    id: 'spot_calle_loreto',
+    name: {
+      es: 'Calle Loreto (Esquina Alcides Carrión)',
+      pt: 'Rua Loreto (Esquina Alcides Carrión)',
+      en: 'Loreto Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0323,
+    lng: -75.2391,
+  },
+  {
+    id: 'spot_calle_tacna',
+    name: {
+      es: 'Calle Tacna (Esquina Alcides Carrión)',
+      pt: 'Rua Tacna (Esquina Alcides Carrión)',
+      en: 'Tacna Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0322,
+    lng: -75.2387,
+  },
+  {
+    id: 'spot_calle_chanchamayo',
+    name: {
+      es: 'Calle Chanchamayo (Esquina Alcides Carrión)',
+      pt: 'Rua Chanchamayo (Esquina Alcides Carrión)',
+      en: 'Chanchamayo Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0319,
+    lng: -75.2382,
+  },
+  {
+    id: 'spot_calle_tumbes',
+    name: {
+      es: 'Calle Tumbes (Esquina Alcides Carrión)',
+      pt: 'Rua Tumbes (Esquina Alcides Carrión)',
+      en: 'Tumbes Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0318,
+    lng: -75.2378,
+  },
+  {
+    id: 'spot_campo_deportivo_victoria',
+    name: {
+      es: 'Campo Deportivo La Victoria',
+      pt: 'Campo Esportivo La Victoria',
+      en: 'La Victoria Sports Field',
+    },
+    lat: -12.0311,
+    lng: -75.2385,
+  },
+  // New reference spots from field survey - Batch 2
+  {
+    id: 'spot_calle_amazonas',
+    name: {
+      es: 'Calle Amazonas (Esquina Alcides Carrión)',
+      pt: 'Rua Amazonas (Esquina Alcides Carrión)',
+      en: 'Amazonas Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0314,
+    lng: -75.2364,
+  },
+  {
+    id: 'spot_calle_arequipa',
+    name: {
+      es: 'Calle Arequipa (Esquina Alcides Carrión)',
+      pt: 'Rua Arequipa (Esquina Alcides Carrión)',
+      en: 'Arequipa Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0315,
+    lng: -75.2368,
+  },
+  {
+    id: 'spot_calle_razuri',
+    name: {
+      es: 'Calle Razuri (Esquina Alcides Carrión)',
+      pt: 'Rua Razuri (Esquina Alcides Carrión)',
+      en: 'Razuri Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0317,
+    lng: -75.2373,
+  },
+  {
+    id: 'spot_calle_trujillo',
+    name: {
+      es: 'Calle Trujillo (Esquina Alcides Carrión)',
+      pt: 'Rua Trujillo (Esquina Alcides Carrión)',
+      en: 'Trujillo Street (Alcides Carrión Corner)',
+    },
+    lat: -12.0311,
+    lng: -75.2360,
+  },
 ];
