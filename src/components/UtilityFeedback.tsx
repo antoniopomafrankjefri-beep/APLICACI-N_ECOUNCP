@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
 import { useFeedbackTracker } from '../hooks/useActivityTracker';
 import { useUserRegistry } from '../hooks/useUserRegistry';
+import { useCentralData } from '../hooks/useCentralData';
 import { Star, Send, X, Loader2, MessageSquare, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 
 type FeedbackType = 'simple' | 'stars' | 'survey';
@@ -73,6 +74,7 @@ export const UtilityFeedback: React.FC<UtilityFeedbackProps> = ({
   const { t, language } = useI18n();
   const { trackFeedback } = useFeedbackTracker();
   const { getUserId, isRegistered, getAnonId } = useUserRegistry();
+  const { addFeedback } = useCentralData();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -123,42 +125,56 @@ export const UtilityFeedback: React.FC<UtilityFeedbackProps> = ({
   }, [show, submitted, onClose]);
 
   const saveResponse = async (data: any) => {
-    setLoading(true);
-    try {
-      const userId = isRegistered ? getUserId() : getAnonId();
-      const responseData = {
-        surveyId,
-        userId,
-        isRegistered,
-        context,
-        data,
-        timestamp: new Date().toISOString(),
-      };
-
-      // Track as feedback activity
-      trackFeedback(data.useful === true || data.rating >= 4, context);
-
-      // Save to localStorage
+      setLoading(true);
       try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const existing = stored ? JSON.parse(stored) : [];
-        existing.push(responseData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(-1000)));
-      } catch (e) {
-        console.warn('Error saving survey response:', e);
-      }
+        const userId = isRegistered ? getUserId() : getAnonId();
+        const responseData = {
+          surveyId,
+          userId,
+          isRegistered,
+          context,
+          data,
+          timestamp: new Date().toISOString(),
+        };
 
-      setSubmitted(true);
-      setTimeout(() => {
-        setShow(false);
-        onClose?.();
-      }, 2000);
-    } catch (e) {
-      console.warn('Error saving response:', e);
-    } finally {
-      setLoading(false);
-    }
-  };
+        // Track as feedback activity
+        trackFeedback(data.useful === true || data.rating >= 4, context);
+
+        // Save to centralized data
+        addFeedback({
+          userId,
+          firstName: isRegistered ? undefined : undefined, // Will be filled by profile if registered
+          lastName: isRegistered ? undefined : undefined,
+          email: isRegistered ? undefined : undefined,
+          rating: data.rating || (data.useful === true ? 5 : 1),
+          comment: data.comment,
+          context,
+          surveyId,
+          createdAt: new Date().toISOString(),
+          isRegistered,
+        });
+
+        // Also save to legacy localStorage for backward compatibility
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          const existing = stored ? JSON.parse(stored) : [];
+          existing.push(responseData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(existing.slice(-1000)));
+        } catch (e) {
+          console.warn('Error saving survey response:', e);
+        }
+
+        setSubmitted(true);
+        setTimeout(() => {
+          setShow(false);
+          onClose?.();
+        }, 2000);
+      } catch (e) {
+        console.warn('Error saving response:', e);
+      } finally {
+        setLoading(false);
+      }
+    };
 
   const handleSimpleResponse = (useful: boolean) => {
     saveResponse({ useful, context, type: 'simple' });

@@ -1,36 +1,44 @@
 import React, { useState } from 'react';
-import { Download, Copy, Check, FileSpreadsheet, Database, AlertCircle } from 'lucide-react';
+import { Download, Copy, Check, FileSpreadsheet, Database, AlertCircle, Info } from 'lucide-react';
 import { useI18n } from '../../hooks/useI18n';
-
-const CSV_HEADER = `codigo,nombre_lugar,referencia_edificio,latitud,longitud,foto_url,estado_conservacion,accesibilidad,recipientes_detalle,observaciones`;
-
-const CSV_SAMPLE_ROWS = [
-  `P01,Estación Central - Plaza de la Integración,Frente al Pabellón Central / Rectorado,-12.02402,-75.23508,https://ejemplo.com/foto1.jpg,bueno,nivel,"plastico:2;papel_carton:2;no_aprovechable:2;metal:1",Isla ecológica de 4 módulos con techo protector`,
-  `P02,Estación Biblioteca Central UNCP,Costado del ingreso a Hemeroteca,-12.02345,-75.23441,https://ejemplo.com/foto2.jpg,bueno,rampa,"papel_carton:3;plastico:2;no_aprovechable:2;peligroso:1",Cuenta con ánfora especial para pilas y papel bond de estudio`,
-  `P03,Estación Comedor Universitario,Salida del comedor y lavaderos,-12.02482,-75.23395,https://ejemplo.com/foto3.jpg,regular,nivel,"organico:4;plastico:3;no_aprovechable:3;metal:1",Alta generación de restos orgánicos destinados a compostaje`,
-  `P04,Estación Fac. Ingeniería Civil y Arquitectura,Patio de maquetas FICA,-12.02292,-75.23568,https://ejemplo.com/foto4.jpg,bueno,rampa,"papel_carton:3;plastico:2;no_aprovechable:2;vidrio:1",Recipientes reforzados para planos y cartón maquetero`,
-  `P05,Estación Puerta Principal N° 01,Acceso peatonal Av. Mariscal Castilla,-12.02545,-75.23552,https://ejemplo.com/foto5.jpg,bueno,rampa,"plastico:3;no_aprovechable:2;papel_carton:1;vidrio:1",Punto de alto tránsito de botellas de agua descartables`,
-];
 
 export const SurveyExportModal: React.FC = () => {
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
 
-  const fullCsvText = [CSV_HEADER, ...CSV_SAMPLE_ROWS].join('\n');
-
   const handleDownloadCsv = () => {
-    const blob = new Blob([fullCsvText], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', 'template_levantamiento_uncp.csv');
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // Fetch the actual template file from public folder
+    fetch('/template_levantamiento_uncp.csv')
+      .then(res => res.blob())
+      .then(blob => {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'template_levantamiento_uncp.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      })
+      .catch(() => {
+        // Fallback: generate from known header
+        const header = 'codigo,nombre_lugar,referencia_edificio,latitud,longitud,foto_url,estado_conservacion,accesibilidad,recipientes_detalle,observaciones';
+        const guide = '# complete cada campo: codigo | nombre | referencia | lat | lon | foto | estado | acceso | recipientes | obs\n# formato recipientes: plastico:1;papel:1;vidrio:1 (sep. por ;)\n# estados: bueno/regular/malo | acceso: nivel/rampa/escalones';
+        const blob = new Blob([`${header}\n${guide}`], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', 'template_levantamiento_uncp.csv');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
   };
 
   const handleCopyCsv = () => {
-    navigator.clipboard.writeText(fullCsvText);
+    const header = 'codigo,nombre_lugar,referencia_edificio,latitud,longitud,foto_url,estado_conservacion,accesibilidad,recipientes_detalle,observaciones';
+    const guide = '# complete cada campo: codigo | nombre | referencia | lat | lon | foto | estado | acceso | recipientes | obs\n# formato recipientes: plastico:1;papel:1;vidrio:1 (sep. por ;)\n# estados: bueno/regular/malo | acceso: nivel/rampa/escalones';
+    const csvText = `${header}\n${guide}`;
+    navigator.clipboard.writeText(csvText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
@@ -42,11 +50,11 @@ export const SurveyExportModal: React.FC = () => {
         <div className="flex items-center gap-2">
           <Database className="w-5 h-5 text-emerald-400" />
           <h2 className="text-base sm:text-lg font-black">
-            {t('field_survey_title')}
+            {t('field_survey_title') || 'Plantilla de Levantamiento de Campo'}
           </h2>
         </div>
         <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          {t('field_survey_desc')}
+          {t('field_survey_desc') || 'Descargue la plantilla oficial para registrar nuevos puntos de acopio y estaciones ecológicas.'}
         </p>
       </div>
 
@@ -91,37 +99,62 @@ export const SurveyExportModal: React.FC = () => {
         </div>
       </div>
 
-      {/* CSV Template Preview & Action Buttons */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <h3 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Plantilla CSV Descargable
-          </h3>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleCopyCsv}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition"
-            >
-              {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? t('csv_copied') : t('copy_csv_template')}</span>
-            </button>
-            <button
-              onClick={handleDownloadCsv}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>{t('download_csv_template')}</span>
-            </button>
+      {/* Professional Template Interface - NO CSV content visible */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-emerald-100 flex items-center justify-center">
+              <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                {t('field_survey_title') || 'Plantilla de Levantamiento de Campo'}
+              </h3>
+              <p className="text-xs text-slate-500">
+                {t('field_survey_desc') || 'Descargue la plantilla oficial para registrar nuevos puntos de acopio y estaciones ecológicas.'}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Code/CSV block */}
-        <div className="bg-slate-900 rounded-xl p-3 overflow-x-auto text-[11px] font-mono text-emerald-400 max-h-56">
-          <pre>{fullCsvText}</pre>
+        {/* Action Buttons */}
+        <div className="flex flex-col sm:flex-row gap-3">
+          <button
+            onClick={handleDownloadCsv}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            <span>{t('download_csv_template') || 'Descargar plantilla CSV'}</span>
+          </button>
+          <button
+            onClick={handleCopyCsv}
+            className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl border-2 border-emerald-600 bg-white hover:bg-emerald-50 text-emerald-700 text-sm font-semibold transition-colors"
+          >
+            {copied ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+            <span>{copied ? (t('csv_copied') || '¡Copiado!') : (t('copy_csv_template') || 'Copiar estructura CSV')}</span>
+          </button>
         </div>
 
-        <p className="text-[11px] text-slate-700">
-          * Una vez completado el levantamiento en Excel o Google Sheets, exporta a CSV o reemplaza directamente el archivo <code>src/data/points.json</code>. No requiere compilar ni modificar código TypeScript.
+        {/* Brief explanatory text */}
+        <div className="bg-slate-50 rounded-xl p-3 border border-slate-200">
+          <div className="flex items-start gap-2">
+            <Info className="w-4 h-4 text-slate-400 mt-0.5 flex-shrink-0" />
+            <div className="text-xs text-slate-600 leading-relaxed">
+              <p className="font-medium text-slate-800 mb-1">Cómo usar la plantilla:</p>
+              <ol className="list-decimal list-inside space-y-1 text-slate-600">
+                <li>Descargue la plantilla (botón verde) o copie la estructura</li>
+                <li>Complete en Excel o Google Sheets siguiendo la guía de columnas</li>
+                <li>Exporte a CSV y envíelo al administrador para validación</li>
+              </ol>
+              <p className="mt-2 text-slate-500">
+                <strong>Regla clave:</strong> 1 marcador = 1 punto de acopio (estación completa con múltiples tachos).
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <p className="text-[11px] text-slate-500 text-center">
+          * La plantilla incluye headers y guía de formato. No requiere compilar ni modificar código TypeScript.
         </p>
       </div>
     </div>

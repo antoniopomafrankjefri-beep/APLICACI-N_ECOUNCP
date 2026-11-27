@@ -1,34 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { useUserRegistry } from '../../hooks/useUserRegistry';
-import { getStoredActivities } from '../../hooks/useActivityTracker';
+import { useCentralData } from '../../hooks/useCentralData';
 import { Eye, AlertCircle, Clock, CheckCircle, XCircle, Loader2, Download, Filter, ChevronDown, ChevronUp } from 'lucide-react';
-
-interface IncidentReport {
-  id: string;
-  userId: string;
-  pointId: string;
-  pointName: string;
-  type: string;
-  description: string;
-  photoUrl?: string;
-  status: 'received' | 'review' | 'validated' | 'in_progress' | 'resolved' | 'rejected';
-  createdAt: string;
-  updatedAt: string;
-  resolvedAt?: string;
-  isRegistered: boolean;
-}
-
-const INCIDENT_STORAGE_KEY = 'ecouncp_incidents';
-
-const STATUS_LABELS: Record<string, string> = {
-  received: 'incident_status_received',
-  review: 'incident_status_review',
-  validated: 'incident_status_validated',
-  in_progress: 'incident_status_in_progress',
-  resolved: 'incident_status_resolved',
-  rejected: 'incident_status_rejected',
-};
 
 const STATUS_COLORS: Record<string, string> = {
   received: 'bg-blue-50 text-blue-700',
@@ -37,6 +11,7 @@ const STATUS_COLORS: Record<string, string> = {
   in_progress: 'bg-orange-50 text-orange-700',
   resolved: 'bg-green-50 text-green-700',
   rejected: 'bg-red-50 text-red-700',
+  pending: 'bg-blue-50 text-blue-700',
 };
 
 interface MisReportesProps {
@@ -46,31 +21,17 @@ interface MisReportesProps {
 export function MisReportes({ onClose }: MisReportesProps) {
   const { t, language } = useI18n();
   const { profile, isRegistered, isLoading } = useUserRegistry();
-  const [incidents, setIncidents] = useState<IncidentReport[]>([]);
+  const { incidents, getIncidentsByUser } = useCentralData();
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(INCIDENT_STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setIncidents(parsed);
-      }
-    } catch (e) {
-      console.warn('Error loading incidents:', e);
-    }
-  }, []);
 
   // Filter incidents for current user
   const userIncidents = useMemo(() => {
     const userId = isRegistered && profile ? profile.id : localStorage.getItem('ecouncp_anon_id');
-    return incidents
-      .filter(inc => inc.userId === userId)
+    return getIncidentsByUser(userId || '')
       .filter(inc => filterStatus === 'all' || inc.status === filterStatus)
       .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [incidents, filterStatus, isRegistered, profile]);
+  }, [getIncidentsByUser, filterStatus, isRegistered, profile]);
 
   const toggleExpand = (id: string) => {
     setExpandedIds(prev => {

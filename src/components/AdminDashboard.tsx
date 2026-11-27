@@ -43,7 +43,7 @@ interface AdminDashboardProps {
   onClose: () => void;
 }
 
-const ADMIN_PASSWORD = 'ecouncp2024admin';
+const ADMIN_PASSWORD = 'ecouncp2026admin';
 
 type DateRange = 'all' | '7d' | '30d' | 'custom';
 type UserRole = 'admin' | 'colaborador' | 'publico';
@@ -71,7 +71,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [showPublicDashboard, setShowPublicDashboard] = useState(false);
   const { getStoredActivities: getActivities } = useActivityTracker();
-  const { profile, isRegistered } = useUserRegistry();
+  const { profile, isRegistered, isAdmin } = useUserRegistry();
 
   // Load activities on mount and when authenticated
   useEffect(() => {
@@ -312,14 +312,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
   };
 
   const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === ADMIN_PASSWORD) {
-      setAuthenticated(true);
-      setPassword('');
-    } else {
-      alert('Contraseña incorrecta');
-    }
-  };
+      e.preventDefault();
+      // Allow admin access via password OR if user is registered with admin email
+      if (password === ADMIN_PASSWORD || isAdmin) {
+        setAuthenticated(true);
+        setPassword('');
+      } else {
+        alert('Acceso denegado. Solo administradores autorizados.');
+      }
+    };
 
   const handleLogout = () => {
     setAuthenticated(false);
@@ -773,10 +774,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
           // Login Screen
           <div className="p-8 max-w-md mx-auto w-full">
             <div className="text-center mb-8">
-              <Lock className="w-12 h-12 text-uncp-verde mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-text-primary">Panel Administrativo</h2>
-              <p className="text-text-tertiary text-sm mt-2">Acceso restringido - Solo autorizado</p>
-            </div>
+                        <Lock className="w-12 h-12 text-uncp-verde mx-auto mb-4" />
+                        <h2 className="text-2xl font-bold text-text-primary">Panel Administrativo</h2>
+                        <p className="text-text-tertiary text-sm mt-2">Acceso restringido - Solo administradores autorizados</p>
+                        <p className="text-xs text-uncp-verde mt-2">Acceso automático para correos autorizados</p>
+                      </div>
             <form onSubmit={handleLogin} className="space-y-4">
               <div>
                 <label htmlFor="admin-password" className="block text-sm font-medium text-text-secondary mb-1">

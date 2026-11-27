@@ -27,6 +27,7 @@ export interface UserProfile {
   lastActiveAt: string;
   lastLoginAt: string;
   isAnonymous: boolean;
+  isAdmin?: boolean; // Admin flag based on email
 }
 
 const STORAGE_KEY = 'ecouncp_user_profile';
@@ -36,6 +37,17 @@ const REFRESH_KEY = 'ecouncp_refresh_token';
 
 const TOKEN_EXPIRY = 7 * 24 * 60 * 60 * 1000; // 7 days
 const REFRESH_EXPIRY = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+// Admin emails - only these emails get admin privileges
+const ADMIN_EMAILS = [
+  'antoniopomafrankjefri@gmail.com',
+  'castellanoslimaymantakahory@gmail.com',
+];
+
+// Check if email is admin
+const isAdminEmail = (email: string): boolean => {
+  return ADMIN_EMAILS.includes(email.toLowerCase().trim());
+}
 
 export function useUserRegistry() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -180,24 +192,25 @@ export function useUserRegistry() {
       const newRefreshToken = crypto.randomUUID() + crypto.randomUUID() + crypto.randomUUID();
       
       const newProfile = {
-        id: crypto.randomUUID(),
-        firstName: firstName.trim(),
-        lastName: lastName.trim(),
-        email: emailLower,
-        role: 'estudiante_universitario',
-        institution: institution?.trim() || undefined,
-        passwordHash,
-        registeredAt: new Date().toISOString(),
-        lastActiveAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-        isAnonymous: false,
-      };
+              id: crypto.randomUUID(),
+              firstName: firstName.trim(),
+              lastName: lastName.trim(),
+              email: emailLower,
+              role: 'estudiante_universitario',
+              institution: institution?.trim() || undefined,
+              passwordHash,
+              registeredAt: new Date().toISOString(),
+              lastActiveAt: new Date().toISOString(),
+              lastLoginAt: new Date().toISOString(),
+              isAnonymous: false,
+              isAdmin: isAdminEmail(emailLower), // Set admin based on email
+            };
 
-      // Save profile
-      localStorage.setItem('ecouncp_user_profile', JSON.stringify({
-        ...newProfile,
-        role: 'estudiante_universitario',
-      }));
+            // Save profile
+            localStorage.setItem('ecouncp_user_profile', JSON.stringify({
+              ...newProfile,
+              role: 'estudiante_universitario',
+            }));
       
       // Save tokens
       Cookies.set('ecouncp_auth_token', newAccessToken, { 
@@ -267,20 +280,21 @@ export function useUserRegistry() {
       }
 
       const isValid = await bcrypt.compare(password, profile.passwordHash);
-      if (!isValid) {
-        throw new Error('Correo o contraseña incorrectos');
-      }
+            if (!isValid) {
+              throw new Error('Correo o contraseña incorrectos');
+            }
 
-      const now = new Date().toISOString();
-      const newAccessToken = crypto.randomUUID() + '.' + crypto.randomUUID() + '.' + (Date.now() + 7 * 24 * 60 * 60 * 1000);
-      const newRefreshToken = crypto.randomUUID() + crypto.randomUUID() + crypto.randomUUID();
+            const now = new Date().toISOString();
+            const newAccessToken = crypto.randomUUID() + '.' + crypto.randomUUID() + '.' + (Date.now() + 7 * 24 * 60 * 60 * 1000);
+            const newRefreshToken = crypto.randomUUID() + crypto.randomUUID() + crypto.randomUUID();
 
-      // Update last login
-      const updatedProfile = {
-        ...profile,
-        lastActiveAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-      };
+            // Update last login
+            const updatedProfile = {
+              ...profile,
+              lastActiveAt: new Date().toISOString(),
+              lastLoginAt: new Date().toISOString(),
+              isAdmin: isAdminEmail(profile.email), // Ensure admin flag is set
+            };
       
       localStorage.setItem('ecouncp_user_profile', JSON.stringify(updatedProfile));
       
@@ -365,33 +379,34 @@ export function useUserRegistry() {
   }, []);
 
   return {
-    profile,
-    isLoading,
-    isAuthenticating,
-    authError,
-    isRegistered,
-    registerUser,
-    loginUser,
-    logout,
-    updateProfile,
-    updateLastActive,
-    clearProfile: () => {
-      localStorage.removeItem('ecouncp_user_profile');
-      Cookies.remove('ecouncp_auth_token', { path: '/' });
-      Cookies.remove('ecouncp_refresh_token', { path: '/' });
-      setProfile(null);
-    },
-    getUserId: () => profile?.id || localStorage.getItem('ecouncp_anon_id') || '',
-    getAnonId: () => {
-      let anonId = localStorage.getItem('ecouncp_anon_id');
-      if (!anonId) {
-        anonId = crypto.randomUUID();
-        localStorage.setItem('ecouncp_anon_id', anonId);
-      }
-      return anonId;
-    },
-    isAuthenticated: () => !!profile && !profile?.isAnonymous,
-        authError,
-        isAuthenticating,
-      };
+      profile,
+      isLoading,
+      isAuthenticating,
+      authError,
+      isRegistered,
+      isAdmin: profile?.isAdmin || false, // Expose admin status
+      registerUser,
+      loginUser,
+      logout,
+      updateProfile,
+      updateLastActive,
+      clearProfile: () => {
+        localStorage.removeItem('ecouncp_user_profile');
+        Cookies.remove('ecouncp_auth_token', { path: '/' });
+        Cookies.remove('ecouncp_refresh_token', { path: '/' });
+        setProfile(null);
+      },
+      getUserId: () => profile?.id || localStorage.getItem('ecouncp_anon_id') || '',
+      getAnonId: () => {
+        let anonId = localStorage.getItem('ecouncp_anon_id');
+        if (!anonId) {
+          anonId = crypto.randomUUID();
+          localStorage.setItem('ecouncp_anon_id', anonId);
+        }
+        return anonId;
+      },
+      isAuthenticated: () => !!profile && !profile?.isAnonymous,
+      authError,
+      isAuthenticating,
+    };
     }

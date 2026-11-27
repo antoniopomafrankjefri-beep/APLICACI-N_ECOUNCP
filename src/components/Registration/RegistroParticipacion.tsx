@@ -1,36 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { useUserRegistry } from '../../hooks/useUserRegistry';
-import { Star, Send, X, CheckCircle, Loader2, User, Mail, Building2, Award, MessageSquare, ArrowLeft, PawPrint } from 'lucide-react';
+import { useCentralData } from '../../hooks/useCentralData';
+import { Star, Send, X, CheckCircle, Loader2, User, Mail, Building2, Award, MessageSquare, ArrowLeft, PawPrint, Edit2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-
-const REGISTRATION_STORAGE_KEY = 'ecouncp_user_registrations';
-
-interface UserRegistration {
-  id: string;
-  firstName: string;
-  lastName: string;
-  email: string;
-  role: string;
-  institution?: string;
-  rating: number; // 1-5
-  comment?: string;
-  createdAt: string;
-  userId?: string;
-  isRegistered: boolean;
-  deviceInfo: {
-    userAgent: string;
-    screenSize: string;
-    language: string;
-  };
-}
 
 export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => void; onBack?: () => void }) {
   const { t, language } = useI18n();
-  const { isRegistered, getUserId, getAnonId } = useUserRegistry();
+  const { isRegistered, getUserId, getAnonId, profile } = useUserRegistry();
+  const { addParticipation, updateParticipation, getParticipationsByUser } = useCentralData();
   const navigate = useNavigate();
-  
-  const [step, setStep] = useState<'form' | 'success'>('form');
+
+  const [step, setStep] = useState<'form' | 'success' | 'already_registered' | 'checking'>('checking');
   const [formData, setFormData] = useState({
     firstName: '',
     lastName: '',
@@ -43,20 +24,81 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [showRatingStars, setShowRatingStars] = useState(true);
+  const [existingParticipation, setExistingParticipation] = useState<any | null>(null);
+  const hasCheckedExistingRef = React.useRef(false);
 
-  const roles = [
-    { value: 'estudiante_universitario', label: t('role_estudiante_universitario') || 'Estudiante universitario' },
-    { value: 'estudiante_preuniversitario', label: t('role_estudiante_preuniversitario') || 'Estudiante preuniversitario' },
-    { value: 'docente', label: t('role_docente') || 'Docente' },
-    { value: 'personal_administrativo', label: t('role_personal_administrativo') || 'Personal administrativo' },
-    { value: 'personal_limpieza', label: t('role_personal_limpieza') || 'Personal de limpieza' },
-    { value: 'comerciante', label: t('role_comerciante') || 'Comerciante' },
-    { value: 'reciclador', label: t('role_reciclador') || 'Reciclador' },
-    { value: 'vecino', label: t('role_vecino') || 'Vecino / Residente' },
-    { value: 'visitante', label: t('role_visitante') || 'Visitante' },
-    { value: 'representante_institucional', label: t('role_representante_institucional') || 'Representante institucional' },
-    { value: 'otro', label: t('role_otro') || 'Otro' },
-  ];
+      const roles = [
+        { value: 'estudiante_universitario', label: t('role_estudiante_universitario') || 'Estudiante universitario' },
+        { value: 'estudiante_preuniversitario', label: t('role_estudiante_preuniversitario') || 'Estudiante preuniversitario' },
+        { value: 'docente', label: t('role_docente') || 'Docente' },
+        { value: 'personal_administrativo', label: t('role_personal_administrativo') || 'Personal administrativo' },
+        { value: 'personal_limpieza', label: t('role_personal_limpieza') || 'Personal de limpieza' },
+        { value: 'comerciante', label: t('role_comerciante') || 'Comerciante' },
+        { value: 'reciclador', label: t('role_reciclador') || 'Reciclador' },
+        { value: 'vecino', label: t('role_vecino') || 'Vecino / Residente' },
+        { value: 'visitante', label: t('role_visitante') || 'Visitante' },
+        { value: 'representante_institucional', label: t('role_representante_institucional') || 'Representante institucional' },
+        { value: 'otro', label: t('role_otro') || 'Otro' },
+      ];
+
+      // Check if user already registered on mount
+      useEffect(() => {
+      if (hasCheckedExistingRef.current) return;
+
+      const checkExisting = async () => {
+        const userId = isRegistered ? getUserId() : getAnonId();
+        if (!userId) {
+          setStep('form');
+          return;
+        }
+
+        try {
+          const participations = getParticipationsByUser(userId);
+          if (participations.length > 0) {
+            // Sort by date, most recent first
+            participations.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+            setExistingParticipation(participations[0]);
+            setStep('already_registered');
+          } else {
+            setStep('form');
+          }
+        } catch (e) {
+          console.warn('Error checking existing participation:', e);
+          setStep('form');
+        } finally {
+          hasCheckedExistingRef.current = true;
+        }
+      };
+
+      checkExisting();
+    }, [isRegistered, getUserId, getAnonId, getParticipationsByUser]);
+
+  const handleUpdateRegistration = () => {
+      // Allow updating - prefill form with existing data
+      if (existingParticipation) {
+        setFormData({
+          firstName: existingParticipation.firstName,
+          lastName: existingParticipation.lastName,
+          email: existingParticipation.email,
+          role: existingParticipation.role,
+          institution: existingParticipation.institution || '',
+          rating: existingParticipation.rating,
+          comment: existingParticipation.comment || '',
+        });
+        setStep('form');
+      } else if (isRegistered && profile) {
+        // Prefill with profile data for registered users
+        setFormData(prev => ({
+          ...prev,
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          email: profile.email,
+          role: profile.role,
+          institution: profile.institution || '',
+        }));
+        setStep('form');
+      }
+    };
 
   const validateField = (name: string, value: string): string => {
     switch (name) {
@@ -90,98 +132,104 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate
-    const newErrors: Record<string, string> = {};
-    Object.keys(formData).forEach(key => {
-      if (key === 'rating') {
-        if (formData.rating === 0) newErrors.rating = t('rating_required') || 'Selecciona una calificación';
-      } else if (['firstName', 'lastName', 'email'].includes(key)) {
-        const error = validateField(key, formData[key as keyof typeof formData]);
-        if (error) newErrors[key] = error;
+      e.preventDefault();
+
+      // Validate
+      const newErrors: Record<string, string> = {};
+      Object.keys(formData).forEach(key => {
+        if (key === 'rating') {
+          if (formData.rating === 0) newErrors.rating = t('rating_required') || 'Selecciona una calificación';
+        } else if (['firstName', 'lastName', 'email'].includes(key)) {
+          const error = validateField(key, formData[key as keyof typeof formData]);
+          if (error) newErrors[key] = error;
+        }
+      });
+
+      if (Object.keys(newErrors).length > 0) {
+        setErrors(newErrors);
+        return;
       }
-    });
-    
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-    
-    setSubmitting(true);
-    
-    try {
-      const userId = isRegistered ? getUserId() : getAnonId();
-      
-      const registration: UserRegistration = {
-        id: crypto.randomUUID(),
-        firstName: formData.firstName.trim(),
-        lastName: formData.lastName.trim(),
-        email: formData.email.trim().toLowerCase(),
-        role: formData.role,
-        institution: formData.institution?.trim() || undefined,
-        rating: formData.rating,
-        comment: formData.comment.trim() || undefined,
-        createdAt: new Date().toISOString(),
-        userId,
-        isRegistered,
-        deviceInfo: {
-          userAgent: navigator.userAgent,
-          screenSize: `${window.screen.width}x${window.screen.height}`,
-          language,
-        },
-      };
-      
-      // Save to localStorage
+
+      setSubmitting(true);
+
       try {
-        const stored = localStorage.getItem(REGISTRATION_STORAGE_KEY);
-        const existing: UserRegistration[] = stored ? JSON.parse(stored) : [];
-        existing.push(registration);
-        localStorage.setItem(REGISTRATION_STORAGE_KEY, JSON.stringify(existing.slice(-1000)));
-      } catch (e) {
-        console.warn('Error saving registration:', e);
-      }
-      
-      // Track activity
-      try {
-        const acts = localStorage.getItem('ecouncp_activities');
-        const existingActs = acts ? JSON.parse(acts) : [];
-        existingActs.push({
-          id: crypto.randomUUID(),
+        const userId = isRegistered ? getUserId() : getAnonId();
+        const now = new Date().toISOString();
+
+        const participationData = {
           userId,
-          type: 'user_registration',
-          timestamp: new Date().toISOString(),
-          metadata: { rating: formData.rating, role: formData.role },
-        });
-        localStorage.setItem('ecouncp_activities', JSON.stringify(existingActs.slice(-10000)));
+          firstName: formData.firstName.trim(),
+          lastName: formData.lastName.trim(),
+          email: formData.email.trim().toLowerCase(),
+          role: formData.role,
+          institution: formData.institution?.trim() || undefined,
+          rating: formData.rating,
+          comment: formData.comment.trim() || undefined,
+          createdAt: now,
+          isRegistered,
+        };
+
+        if (existingParticipation) {
+          // Update existing
+          updateParticipation(existingParticipation.id, {
+            firstName: formData.firstName.trim(),
+            lastName: formData.lastName.trim(),
+            email: formData.email.trim().toLowerCase(),
+            role: formData.role,
+            institution: formData.institution?.trim() || undefined,
+            rating: formData.rating,
+            comment: formData.comment.trim() || undefined,
+          });
+        } else {
+          // Add new
+          addParticipation(participationData);
+        }
+
+        // Track activity
+        try {
+          const acts = localStorage.getItem('ecouncp_activities');
+          const existingActs = acts ? JSON.parse(acts) : [];
+          existingActs.push({
+            id: crypto.randomUUID(),
+            userId,
+            type: existingParticipation ? 'user_registration_update' : 'user_registration',
+            timestamp: now,
+            metadata: { rating: formData.rating, role: formData.role },
+          });
+          localStorage.setItem('ecouncp_activities', JSON.stringify(existingActs.slice(-10000)));
+        } catch (e) {
+          console.warn('Error tracking registration:', e);
+        }
+
+        setExistingParticipation({ ...participationData, id: existingParticipation?.id || crypto.randomUUID() });
+        setStep('success');
       } catch (e) {
-        console.warn('Error tracking registration:', e);
+        console.error('Error submitting registration:', e);
+        alert(t('registration_error') || 'Error al guardar. Intenta de nuevo.');
+      } finally {
+        setSubmitting(false);
       }
-      
-      setStep('success');
-    } catch (e) {
-      console.error('Error submitting registration:', e);
-      alert(t('registration_error') || 'Error al guardar. Intenta de nuevo.');
-    } finally {
-      setSubmitting(false);
+    };
+
+  const handleBack = () => {
+    if (step === 'success' || step === 'already_registered') {
+      setStep('form');
+    } else {
+      // Set flag to reopen drawer when returning to home
+      try {
+        sessionStorage.setItem('ecouncp_reopen_drawer', 'true');
+      } catch {}
+      // Navigate to home to reopen drawer
+      navigate('/');
+      // Also call callbacks for compatibility
+      if (onBack) onBack();
+      if (onClose) onClose();
     }
   };
 
-  const handleBack = () => {
-      if (step === 'success') {
-        setStep('form');
-      } else {
-        // Set flag to reopen drawer when returning to home
-        try {
-          sessionStorage.setItem('ecouncp_reopen_drawer', 'true');
-        } catch {}
-        // Navigate to home to reopen drawer
-        navigate('/');
-        // Also call callbacks for compatibility
-        if (onBack) onBack();
-        if (onClose) onClose();
-      }
-    };
+  const handleUpdateClick = () => {
+    handleUpdateRegistration();
+  };
 
   // Shared styles
   const cardStyle = "bg-white border-2 border-uncp-verdeOscuro rounded-2xl shadow-xl max-w-md mx-auto";
@@ -191,6 +239,84 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
   const buttonPrimary = "w-full py-3.5 bg-uncp-verdeOscuro text-gray-900 font-semibold rounded-xl hover:bg-uncp-verde focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2 text-base";
   const buttonSecondary = "w-full py-3.5 bg-white border-2 border-uncp-verdeOscuro text-uncp-verdeOscuro font-semibold rounded-xl hover:bg-uncp-verdeOscuro/5 focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 transition-colors flex items-center justify-center gap-2 text-base";
   const successCard = "bg-white border-2 border-uncp-verde rounded-2xl shadow-xl max-w-md mx-auto";
+
+    // Checking state - show loading while verifying
+    if (step === 'checking') {
+      return (
+        <div className="flex flex-col h-full max-w-md mx-auto py-8 px-4">
+          <div className="text-center py-12">
+            <div className="w-12 h-12 mx-auto mb-4 border-4 border-uncp-verde border-t-transparent rounded-full animate-spin" />
+            <p className="text-gray-600">Verificando tu participación...</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (step === 'already_registered') {
+      return (
+        <div className="flex flex-col h-full max-w-md mx-auto py-8 px-4">
+          <button
+            onClick={handleBack}
+            className="absolute top-4 left-4 p-2 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-colors"
+            aria-label={t('back') || 'Volver'}
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </button>
+
+          <div className="text-center py-12">
+            <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-uncp-verde/10 flex items-center justify-center">
+              <CheckCircle className="w-12 h-12 text-uncp-verde" />
+            </div>
+            <h2 className="text-2xl font-bold text-gray-900 mb-3">
+              {t('registration_already_title') || '¡Ya participaste!'}
+            </h2>
+            <p className="text-gray-600 mb-6 max-w-sm mx-auto">
+              {t('registration_already_message') || 'Ya registraste tu participación y calificación. ¿Quieres actualizarla?'}
+            </p>
+
+            <div className="bg-uncp-verde/5 border border-uncp-verde/20 rounded-xl p-4 mb-6 text-left">
+              <p className="font-medium text-uncp-verdeOscuro mb-2">{t('your_rating') || 'Tu calificación:'}</p>
+              <div className="flex justify-center gap-1">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <Star
+                    key={star}
+                    className={`w-8 h-8 ${star <= (existingParticipation?.rating || 0) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-300'}`}
+                  />
+                ))}
+              </div>
+              {existingParticipation?.comment && (
+                <p className="mt-3 text-sm text-gray-600 italic">"{existingParticipation.comment}"</p>
+              )}
+              <p className="mt-3 text-xs text-gray-500">
+                {t('registration_date') || 'Registrado el'} {new Date(existingParticipation?.createdAt || '').toLocaleDateString(language)}
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3">
+              <button
+                onClick={handleUpdateClick}
+                className="w-full py-3.5 bg-uncp-verdeOscuro text-gray-900 font-semibold rounded-xl hover:bg-uncp-verde focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 transition-colors flex items-center justify-center gap-2"
+              >
+                <Edit2 className="w-5 h-5" />
+                {t('update_registration') || 'Actualizar mi participación'}
+              </button>
+              <button
+                onClick={() => {
+                  setStep('form');
+                  try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
+                  navigate('/');
+                  onClose?.();
+                }}
+                className="w-full py-3 bg-white border-2 border-uncp-verdeOscuro text-uncp-verdeOscuro font-semibold rounded-xl hover:bg-uncp-verdeOscuro/5 focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 transition-colors flex items-center justify-center gap-2"
+              >
+                <ArrowLeft className="w-5 h-5" />
+                {t('back_to_menu') || 'Volver al menú'}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
 
   if (step === 'success') {
     return (
@@ -202,7 +328,7 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
-        
+
         <div className="text-center py-12">
           <div className="w-24 h-24 mx-auto mb-6 rounded-full bg-uncp-verde/10 flex items-center justify-center">
             <CheckCircle className="w-12 h-12 text-uncp-verde" />
@@ -213,7 +339,7 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
           <p className="text-gray-600 mb-6 max-w-sm mx-auto">
             {t('registration_success_message') || 'Tu registro y calificación nos ayudan a mejorar EcoUNCP para toda la comunidad universitaria.'}
           </p>
-          
+
           <div className="bg-uncp-verde/5 border border-uncp-verde/20 rounded-xl p-4 mb-6 text-left">
             <p className="font-medium text-uncp-verdeOscuro mb-2">{t('your_rating') || 'Tu calificación:'}</p>
             <div className="flex justify-center gap-1">
@@ -228,19 +354,19 @@ export function RegistroParticipacion({ onClose, onBack }: { onClose?: () => voi
               <p className="mt-3 text-sm text-gray-600 italic">"{formData.comment}"</p>
             )}
           </div>
-          
+
           <button
-                      onClick={() => { 
-                        setStep('form'); 
-                        try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
-                        navigate('/');
-                        onClose?.();
-                      }}
-                      className="w-full py-3 bg-uncp-verdeOscuro text-gray-900 font-semibold rounded-xl hover:bg-uncp-verde focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 transition-colors flex items-center justify-center gap-2"
-                    >
-                      <ArrowLeft className="w-5 h-5" />
-                      {t('back_to_menu') || 'Volver al menú'}
-                    </button>
+            onClick={() => {
+              setStep('form');
+              try { sessionStorage.setItem('ecouncp_reopen_drawer', 'true'); } catch {}
+              navigate('/');
+              onClose?.();
+            }}
+            className="w-full py-3 bg-uncp-verdeOscuro text-gray-900 font-semibold rounded-xl hover:bg-uncp-verde focus:outline-none focus:ring-2 focus:ring-uncp-verdeOscuro focus:ring-offset-2 transition-colors flex items-center justify-center gap-2"
+          >
+            <ArrowLeft className="w-5 h-5" />
+            {t('back_to_menu') || 'Volver al menú'}
+          </button>
         </div>
       </div>
     );

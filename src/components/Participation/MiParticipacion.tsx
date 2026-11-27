@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { useUserRegistry } from '../../hooks/useUserRegistry';
-import { getStoredActivities, ActivityEvent, ActivityType } from '../../hooks/useActivityTracker';
+import { useCentralData } from '../../hooks/useCentralData';
 import { ChevronDown, ChevronUp, Search, Filter, Download, Calendar, Clock, User, Activity as ActivityIcon, ArrowLeft } from 'lucide-react';
 
 interface MiParticipacionProps {
@@ -11,7 +11,7 @@ interface MiParticipacionProps {
 export function MiParticipacion({ onClose }: MiParticipacionProps) {
   const { t, language } = useI18n();
   const { profile, isRegistered, isLoading } = useUserRegistry();
-  const [activities, setActivities] = useState<ActivityEvent[]>([]);
+  const { activities } = useCentralData();
   const [filterType, setFilterType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [dateRange, setDateRange] = useState<{ from: string; to: string }>({ from: '', to: '' });
@@ -21,22 +21,13 @@ export function MiParticipacion({ onClose }: MiParticipacionProps) {
     onClose?.();
   };
 
-  useEffect(() => {
-    const stored = getStoredActivities();
-    setActivities(stored);
-  }, []);
+  const userId = isRegistered && profile ? profile.id : localStorage.getItem('ecouncp_anon_id');
 
   const filteredActivities = useMemo(() => {
     return activities
       .filter(activity => {
-        if (isRegistered && profile) {
-          if (activity.userId !== profile.id && activity.userId !== localStorage.getItem('ecouncp_anon_id')) {
-            return false;
-          }
-        } else {
-          if (activity.userId !== localStorage.getItem('ecouncp_anon_id')) {
-            return false;
-          }
+        if (activity.userId !== userId) {
+          return false;
         }
 
         if (filterType !== 'all' && activity.type !== filterType) {
@@ -66,40 +57,38 @@ export function MiParticipacion({ onClose }: MiParticipacionProps) {
         return true;
       })
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  }, [activities, filterType, searchQuery, dateRange, isRegistered, profile]);
+  }, [activities, filterType, searchQuery, dateRange, userId]);
 
   const groupedActivities = useMemo(() => {
-    const groups: Record<string, ActivityEvent[]> = {};
-    filteredActivities.forEach(activity => {
-      const date = new Date(activity.timestamp).toLocaleDateString(language, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
+      const groups: Record<string, any[]> = {};
+      filteredActivities.forEach(activity => {
+        const date = new Date(activity.timestamp).toLocaleDateString(language, {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        });
+        if (!groups[date]) {
+          groups[date] = [];
+        }
+        groups[date].push(activity);
       });
-      if (!groups[date]) {
-        groups[date] = [];
-      }
-      groups[date].push(activity);
-    });
-    return groups;
-  }, [filteredActivities, language]);
+      return groups;
+    }, [filteredActivities, language]);
 
-  const stats = useMemo(() => {
-    const userActivities = activities.filter(a =>
-      isRegistered && profile ? a.userId === profile.id : a.userId === localStorage.getItem('ecouncp_anon_id')
-    );
-    const uniqueDays = new Set(userActivities.map(a => a.timestamp.split('T')[0])).size;
-    const modules = new Set(userActivities.map(a => a.metadata?.screen || a.type)).size;
+    const stats = useMemo(() => {
+      const userActivities = activities.filter(a => a.userId === userId);
+      const uniqueDays = new Set(userActivities.map(a => a.timestamp.split('T')[0])).size;
+      const modules = new Set(userActivities.map(a => a.metadata?.screen || a.type)).size;
 
-    return {
-      total: userActivities.length,
-      uniqueDays,
-      modules,
-      lastActivity: userActivities.length > 0 ? userActivities[0].timestamp : null,
-    };
-  }, [activities, isRegistered, profile]);
+      return {
+        total: userActivities.length,
+        uniqueDays,
+        modules,
+        lastActivity: userActivities.length > 0 ? userActivities[0].timestamp : null,
+      };
+    }, [activities, userId]);
 
-  const getActivityLabel = (type: ActivityType): string => {
+    const getActivityLabel = (type: string): string => {
     const labels: Record<ActivityType, string> = {
       screen_view: t('activity_screen_view') || 'Vista de pantalla',
       search: t('activity_search') || 'Búsqueda',
@@ -139,28 +128,37 @@ export function MiParticipacion({ onClose }: MiParticipacionProps) {
   };
 
   const exportCSV = () => {
-    const userActivities = activities.filter(a =>
-      isRegistered && profile ? a.userId === profile.id : a.userId === localStorage.getItem('ecouncp_anon_id')
-    );
-    const headers = ['Fecha', 'Hora', 'Tipo', 'Pantalla', 'Detalles'];
-    const rows = userActivities.map(a => [
-      new Date(a.timestamp).toLocaleDateString(language),
-      new Date(a.timestamp).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }),
-      getActivityLabel(a.type),
-      a.metadata?.screen || '',
-      JSON.stringify(a.metadata || {}),
-    ]);
-    const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `ecouncp-participacion-${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
+      const userActivities = activities.filter(a => a.userId === userId);
+      const headers = ['Fecha', 'Hora', 'Tipo', 'Pantalla', 'Detalles'];
+      const rows = userActivities.map(a => [
+        new Date(a.timestamp).toLocaleDateString(language),
+        new Date(a.timestamp).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }),
+        getActivityLabel(a.type),
+        a.metadata?.screen || '',
+        JSON.stringify(a.metadata || {}),
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `ecouncp-participacion-${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    };
 
-  if (!isRegistered || !profile) {
-    return (
+  if (isLoading) {
+      return (
+        <div className="min-h-screen bg-gray-50 py-12 px-4">
+          <div className="max-w-3xl mx-auto text-center">
+            <div className="w-12 h-12 mx-auto mb-4 border-4 border-uncp-verde border-t-transparent rounded-full animate-spin" />
+            <p className="text-gray-600">Cargando tu participación...</p>
+          </div>
+        </div>
+      );
+    }
+
+    if (!isRegistered || !profile) {
+      return (
       <div className="min-h-screen bg-gray-50 py-12 px-4">
         <div className="max-w-3xl mx-auto text-center">
           <div className="w-20 h-20 mx-auto mb-6 bg-gray-100 rounded-full flex items-center justify-center">

@@ -2,24 +2,9 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
 import { useUserRegistry } from '../../hooks/useUserRegistry';
 import { useActivityTracker } from '../../hooks/useActivityTracker';
+import { useCentralData } from '../../hooks/useCentralData';
 import { X, Camera, Image, MapPin, AlertCircle, CheckCircle, Clock, Loader2, Trash2, Eye } from 'lucide-react';
 
-interface IncidentReport {
-  id: string;
-  userId: string;
-  pointId: string;
-  pointName: string;
-  type: string;
-  description: string;
-  photoUrl?: string;
-  status: 'received' | 'review' | 'validated' | 'in_progress' | 'resolved' | 'rejected';
-  createdAt: string;
-  updatedAt: string;
-  resolvedAt?: string;
-  isRegistered: boolean;
-}
-
-const INCIDENT_STORAGE_KEY = 'ecouncp_incidents';
 const INCIDENT_TYPES = [
   { value: 'damaged_bin', labelKey: 'incident_type_damaged_bin' },
   { value: 'missing_point', labelKey: 'incident_type_missing_point' },
@@ -30,15 +15,6 @@ const INCIDENT_TYPES = [
   { value: 'missing_bins', labelKey: 'incident_type_missing_bins' },
   { value: 'other', labelKey: 'incident_type_other' },
 ];
-
-const STATUS_LABELS: Record<string, string> = {
-  received: 'incident_status_received',
-  review: 'incident_status_review',
-  validated: 'incident_status_validated',
-  in_progress: 'incident_status_in_progress',
-  resolved: 'incident_status_resolved',
-  rejected: 'incident_status_rejected',
-};
 
 interface IncidentReportModalProps {
   isOpen: boolean;
@@ -56,6 +32,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
   const { t, language } = useI18n();
   const { track } = useActivityTracker();
   const { getUserId, isRegistered, getAnonId } = useUserRegistry();
+  const { addIncident } = useCentralData();
   const [pointId, setPointId] = useState(defaultPointId || '');
   const [type, setType] = useState('');
   const [description, setDescription] = useState('');
@@ -134,29 +111,20 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
         });
       }
 
-      const incident: IncidentReport = {
-        id: crypto.randomUUID(),
+      const incidentData = {
         userId,
         pointId,
         pointName: points.find(p => p.id === pointId)?.name || pointId,
         type,
         description: description.trim(),
         photoUrl: photoBase64,
-        status: 'received',
+        status: 'pending' as const,
         createdAt: now,
-        updatedAt: now,
         isRegistered,
       };
 
-      // Save to localStorage
-      try {
-        const stored = localStorage.getItem(INCIDENT_STORAGE_KEY);
-        const existing: IncidentReport[] = stored ? JSON.parse(stored) : [];
-        existing.push(incident);
-        localStorage.setItem(INCIDENT_STORAGE_KEY, JSON.stringify(existing.slice(-1000)));
-      } catch (e) {
-        console.warn('Error saving incident:', e);
-      }
+      // Save using centralized data hook
+      addIncident(incidentData);
 
       // Track activity
       track('incident_report', { 

@@ -2852,7 +2852,7 @@
     "code": "P-339",
     "name": "Calle Amazonas - Esquina de Alcides Carrión y Amazonas",
     "referenceBuilding": "Esquina de Alcides Carrión y Amazonas",
-    "lat": -12.01332,
+    "lat": -12.03132,
     "lng": -75.236368,
     "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
     "conservationState": "regular",
@@ -2975,6 +2975,210 @@
           "papel_carton",
           "vidrio",
           "metal"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P341",
+    "code": "P-341",
+    "name": "Calle Arequipa - Esquina de Alcides Carrión y Arequipa",
+    "referenceBuilding": "Esquina de Alcides Carrión y Arequipa",
+    "lat": -12.031534,
+    "lng": -75.236854,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P342",
+    "code": "P-342",
+    "name": "Calle Razuri - Esquina de Alcides Carrión y Razuri",
+    "referenceBuilding": "Esquina de Alcides Carrión y Razuri",
+    "lat": -12.031712,
+    "lng": -75.237302,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "regular",
+    "accessibility": "rampa",
+    "observations": "Sin techo:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
+        ]
+      },
+      {
+        "label": "🗑️ No Aprovechables",
+        "color": "gray",
+        "categories": [
+          "no_aprovechable"
+        ]
+      }
+    ],
+    "active": true
+  },
+  {
+    "id": "P343",
+    "code": "P-343",
+    "name": "Calle Chanchamayo - Esquina de Alcides Carrión y Chanchamayo",
+    "referenceBuilding": "Esquina de Alcides Carrión y Chanchamayo",
+    "lat": -12.03195,
+    "lng": -75.23815,
+    "photoUrl": "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80",
+    "conservationState": "bueno",
+    "accessibility": "rampa",
+    "observations": "Sin techo y bloqueado:\n1) Tacho AZUL (Aprovechables) → Plásticos, papel/cartón, vidrio y metales.\n2) Tacho GRIS (No aprovechables) → Residuos generales, orgánicos y peligrosos.",
+    "bins": [
+      {
+        "categoryId": "plastico",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "papel_carton",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "no_aprovechable",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "vidrio",
+        "quantity": 1,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "metal",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "organico",
+        "quantity": 0,
+        "condition": "fair"
+      },
+      {
+        "categoryId": "peligroso",
+        "quantity": 0,
+        "condition": "fair"
+      }
+    ],
+    "binGroups": [
+      {
+        "label": "♻️ Aprovechables",
+        "color": "blue",
+        "categories": [
+          "plastico",
+          "papel_carton",
+          "vidrio"
         ]
       },
       {
