@@ -161,6 +161,23 @@ function EnhancedNearestPointBanner(props: EnhancedNearestPointBannerProps) {
 
   const categoryWarning = getCategoryAwareMessage();
 
+  // Pill de categoría para mostrar claramente cuál está seleccionada
+  const categoryPill = category ? (
+    <span
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold text-white shadow-sm"
+      style={{
+        backgroundColor: category.colorHex,
+        borderColor: category.borderHex,
+      } as React.CSSProperties}
+    >
+      <span
+        className="w-2 h-2 rounded-full"
+        style={{ backgroundColor: category.colorHex }}
+      />
+      {category.containerColorName[language] || category.containerColorName.es}
+    </span>
+  ) : null;
+
   // Renderizado principal
   if (!nearestPoint) {
     // Determinar si hay puntos para esta categoría pero no tenemos GPS
@@ -176,11 +193,14 @@ function EnhancedNearestPointBanner(props: EnhancedNearestPointBannerProps) {
             <span>{t('enable_gps_for_nearest') || 'Activa GPS o elige un punto de referencia para encontrar el punto más cercano.'}</span>
           </div>
           
-          <div className="text-xs text-slate-700 text-center">
-            {t('points_available_for_category', { 
-              count: eligiblePoints.length, 
-              category: category?.name[language] || category?.name.es 
-            }) || `Hay ${eligiblePoints.length} punto(s) con contenedor ${category?.name[language] || category?.name.es} en el campus.`}
+          <div className="text-center space-y-1.5">
+            {categoryPill}
+            <div className="text-xs text-slate-700">
+              {t('points_available_for_category', { 
+                count: eligiblePoints.length, 
+                category: category?.name[language] || category?.name.es 
+              }) || `Hay ${eligiblePoints.length} punto(s) con contenedor ${category?.name[language] || category?.name.es} en el campus.`}
+            </div>
           </div>
           
           {userCoords === null && gpsStatus !== 'active' && (
