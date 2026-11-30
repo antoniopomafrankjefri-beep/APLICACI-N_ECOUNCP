@@ -384,7 +384,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
             {/* Map Container View */}
             <div className="relative rounded-2xl overflow-hidden border-2 border-slate-200 shadow-md">
               {mapMode === 'osm' ? (
-                <div className="relative w-full h-[400px] sm:h-[480px] bg-slate-100">
+                <div className="relative w-full h-[360px] sm:h-[420px] bg-slate-100">
                   <div ref={mapContainerRef} className="w-full h-full" />
 
                   {/* In-Map Control Shortcuts */}
