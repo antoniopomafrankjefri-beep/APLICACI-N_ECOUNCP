@@ -1,6 +1,17 @@
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
+@theme {
+  --color-uncp-verde: #0B5D3B;
+  --color-uncp-verde-dark: #084C2E;
+  --color-uncp-verde-pale: #E8F5E9;
+  --color-uncp-dorado: #D4A017;
+  --color-uncp-dorado-dark: #B8860B;
+  --color-uncp-dorado-pale: #FFF8E1;
+  --color-uncp-negro: #1A1A1A;
+  --color-uncp-negro-suave: #2D2D2D;
+}
+
 :root {
   --color-primary: #556B2F;
   --color-primary-hover: #3F4F1F;
@@ -13,7 +24,7 @@
   --color-error: #A84040;
   --color-info: #4A7C9E;
 
-  /* UNCP Institutional Colors */
+  /* UNCP Institutional Colors (CSS variables for runtime use) */
   --uncp-verde: #0B5D3B;
   --uncp-verde-dark: #084C2E;
   --uncp-verde-pale: #E8F5E9;
