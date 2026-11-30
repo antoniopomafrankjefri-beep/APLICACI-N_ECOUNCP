@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useI18n } from '../../hooks/useI18n';
-import { useUserRegistry } from '../../hooks/useUserRegistry';
-import { useCentralData } from '../../hooks/useCentralData';
+import { useI18n } from '../hooks/useI18n';
+import { useSupabaseAuth } from '../hooks/useSupabaseAuth';
+import { useSupabaseData } from '../hooks/useSupabaseData';
 import {
   Users,
   Activity,
@@ -10,8 +10,6 @@ import {
   TrendingUp,
   Download,
   Lock,
-  Eye,
-  EyeOff,
   RefreshCw,
   FileText,
   UserCheck,
@@ -40,8 +38,8 @@ import {
 } from 'lucide-react';
 
 interface AdminPanelProps {
-  isOpen: boolean;
-  onClose: () => void;
+  isOpen?: boolean;
+  onClose?: () => void;
 }
 
 const ADMIN_EMAILS = [
@@ -56,9 +54,9 @@ const isAdminEmail = (email: string): boolean => {
 type DateRange = 'all' | '7d' | '30d' | 'custom';
 type ViewMode = 'overview' | 'users' | 'participations' | 'incidents' | 'feedback';
 
-export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose }) => {
+export const AdminPanel: React.FC = () => {
   const { t, language } = useI18n();
-  const { profile, isRegistered, isAdmin: userIsAdmin } = useUserRegistry();
+  const { profile, isAdmin: userIsAdmin } = useSupabaseAuth();
   const { 
     users, 
     participations, 
@@ -69,11 +67,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose }) => {
     downloadCSV,
     checkAdminAccess,
     ADMIN_EMAILS: adminEmails,
-  } = useCentralData();
+  } = useSupabaseData();
 
-  const [authenticated, setAuthenticated] = useState(false);
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dateRange, setDateRange] = useState<DateRange>('all');
   const [customDateRange, setCustomDateRange] = useState({ from: '', to: '' });
@@ -84,30 +79,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose }) => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editData, setEditData] = useState<Record<string, any>>({});
 
-  // Verificar acceso admin
+  // Verificar acceso admin - SOLO por email autorizado, NO password compartido
   const hasAdminAccess = userIsAdmin || isAdminEmail(profile?.email || '');
 
-  // Cargar datos al autenticar
-  useEffect(() => {
-    if (authenticated) {
-      // Los datos ya se cargan automáticamente via useCentralData
-    }
-  }, [authenticated]);
-
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (password === 'ecouncp2026admin' || hasAdminAccess) {
-      setAuthenticated(true);
-      setPassword('');
-      setError(null);
-    } else {
-      setError('Acceso denegado. Solo administradores autorizados.');
-    }
-  };
-
-  const handleLogout = () => {
-    setAuthenticated(false);
-  };
+  // Si no es admin, mostrar acceso denegado
+  if (!hasAdminAccess) {
+    return (
+      <div className="min-h-screen bg-bg-primary flex items-center justify-center p-4">
+        <div className="max-w-md mx-auto w-full p-8 text-center">
+          <Lock className="w-16 h-16 text-uncp-verde mx-auto mb-4" />
+          <h2 className="text-2xl font-bold text-text-primary mb-2">Panel Administrativo EcoUNCP</h2>
+          <p className="text-text-tertiary text-sm mb-6">Acceso restringido - Solo administradores autorizados</p>
+          <div className="p-4 bg-uncp-verde/5 border border-uncp-verde/20 rounded-xl text-xs text-uncp-verdeOscuro">
+            <p className="font-medium mb-2">Correos autorizados:</p>
+            <ul className="space-y-1 mb-3">
+              {adminEmails.map((email, i) => (
+                <li key={i} className="font-mono text-sm">{email}</li>
+              ))}
+            </ul>
+            <p>Inicia sesión con un correo autorizado para acceder.</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // Filtrar por rango de fechas
   const filterByDateRange = useCallback((items: any[], dateField: string = 'createdAt') => {
@@ -240,289 +235,227 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({ isOpen, onClose }) => {
   };
 
   const getStatusLabel = (status: string): string => {
-    const labels: Record<string, string> = {
-      pending: 'Pendiente',
-      review: 'En revisión',
-      validated: 'Validado',
-      in_progress: 'En proceso',
-      resolved: 'Resuelto',
-      rejected: 'Rechazado',
-      received: 'Recibido',
+      const labels: Record<string, string> = {
+        pending: 'Pendiente',
+        review: 'En revisión',
+        validated: 'Validado',
+        in_progress: 'En proceso',
+        resolved: 'Resuelto',
+        rejected: 'Rechazado',
+        received: 'Recibido',
+      };
+      return labels[status] || status;
     };
-    return labels[status] || status;
-  };
 
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200">
-      <div className="w-full max-w-7xl max-h-[95vh] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
-        {!authenticated ? (
-          // Pantalla de Login
-          <div className="p-8 max-w-md mx-auto w-full">
-            <div className="text-center mb-8">
-              <Lock className="w-12 h-12 text-uncp-verde mx-auto mb-4" />
-              <h2 className="text-2xl font-bold text-text-primary">Panel Administrativo EcoUNCP</h2>
-              <p className="text-text-tertiary text-sm mt-2">Acceso restringido - Solo administradores autorizados</p>
-              <p className="text-xs text-uncp-verde mt-2">Acceso automático para correos autorizados</p>
+    return (
+      <div className="min-h-screen bg-bg-primary flex flex-col">
+        {/* Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border-b border-neutral-200 bg-gradient-to-r from-uncp-verde to-uncp-verdeOscuro text-white">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
+              <Shield className="w-6 h-6" />
             </div>
-            
-            {error && (
-              <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm" role="alert">
-                {error}
-              </div>
+            <div>
+              <h1 className="text-xl font-bold">Panel Administrativo EcoUNCP</h1>
+              <p className="text-xs opacity-90">Registros Generales - Gestión centralizada de datos</p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Buscador global */}
+            <div className="relative hidden sm:block">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Buscar en todos los registros..."
+                className="px-10 py-2 pl-10 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 w-64"
+              />
+            </div>
+          
+            {/* Filtro de fecha */}
+            <select
+              value={dateRange}
+              onChange={(e) => { setDateRange(e.target.value as DateRange); setCustomDateRange({ from: '', to: '' }); }}
+              className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+            >
+              <option value="all">Todo el tiempo</option>
+              <option value="7d">Últimos 7 días</option>
+              <option value="30d">Últimos 30 días</option>
+              <option value="custom">Personalizado</option>
+            </select>
+          
+            {dateRange === 'custom' && (
+              <>
+                <input
+                  type="date"
+                  value={customDateRange.from}
+                  onChange={(e) => setCustomDateRange(prev => ({ ...prev, from: e.target.value }))}
+                  className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+                <input
+                  type="date"
+                  value={customDateRange.to}
+                  onChange={(e) => setCustomDateRange(prev => ({ ...prev, to: e.target.value }))}
+                  className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
+                />
+              </>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label htmlFor="admin-password" className="block text-sm font-medium text-text-secondary mb-1">
-                  Contraseña de administrador
-                </label>
-                <div className="relative">
-                  <input
-                    id="admin-password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full px-4 py-3 pr-12 rounded-xl border border-neutral-300 focus:ring-2 focus:ring-uncp-verde focus:border-uncp-verde text-base"
-                    placeholder="Ingrese contraseña"
-                    autoComplete="current-password"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-tertiary hover:text-text-primary"
-                  >
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-                  </button>
-                </div>
-              </div>
+            {/* Botones de exportación */}
+            <div className="flex gap-1">
               <button
-                type="submit"
-                className="w-full py-3 px-4 rounded-xl bg-uncp-verde hover:bg-uncp-verde-dark text-white font-semibold transition"
+                onClick={() => downloadCSV('users')}
+                disabled={exporting}
+                className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
               >
-                Acceder al Panel
+                <Download className="w-4 h-4" />
+                <span>Usuarios CSV</span>
               </button>
-            </form>
-            
-            <div className="mt-6 p-4 bg-uncp-verde/5 border border-uncp-verde/20 rounded-xl text-xs text-uncp-verdeOscuro">
-              <p className="font-medium mb-2">Correos autorizados (acceso automático):</p>
-              <ul className="space-y-1">
-                {adminEmails.map((email, i) => (
-                  <li key={i} className="font-mono text-sm">{email}</li>
-                ))}
-              </ul>
-              <p className="mt-2">O use la contraseña: <code className="bg-white px-1 rounded">ecouncp2026admin</code></p>
+              <button
+                onClick={() => downloadCSV('participations')}
+                disabled={exporting}
+                className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
+              >
+                <Download className="w-4 h-4" />
+                <span>Participaciones CSV</span>
+              </button>
+              <button
+                onClick={() => downloadCSV('incidents')}
+                disabled={exporting}
+                className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
+              >
+                <Download className="w-4 h-4" />
+                <span>Incidencias CSV</span>
+              </button>
+              <button
+                onClick={() => downloadCSV('feedback')}
+                disabled={exporting}
+                className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
+              >
+                <Download className="w-4 h-4" />
+                <span>Feedback CSV</span>
+              </button>
+            </div>
+
+            {/* Indicador tiempo real */}
+            <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/20 border border-green-500/30">
+              <Zap className="w-4 h-4 text-green-300 animate-pulse" />
+              <span className="text-xs text-green-200">Tiempo real</span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs opacity-90">
+                {profile?.firstName} {profile?.lastName}
+              </span>
+              <button
+                onClick={() => window.location.href = '/'}
+                className="p-2 rounded-lg hover:bg-white/10 transition"
+                title="Volver a la app"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => window.location.href = '/'}
+                className="p-2 rounded-lg hover:bg-white/10 transition"
+                title="Cerrar panel"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
           </div>
-        ) : (
-          // Panel Administrativo
-          <div className="flex flex-col h-full">
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 border-b border-neutral-200 bg-gradient-to-r from-uncp-verde to-uncp-verdeOscuro text-white">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center">
-                  <Shield className="w-6 h-6" />
-                </div>
-                <div>
-                  <h1 className="text-xl font-bold">Panel Administrativo EcoUNCP</h1>
-                  <p className="text-xs opacity-90">Registros Generales - Gestión centralizada de datos</p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Buscador global */}
-                <div className="relative hidden sm:block">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Buscar en todos los registros..."
-                    className="px-10 py-2 pl-10 rounded-lg bg-white/10 border border-white/20 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/50 w-64"
-                  />
-                </div>
-                
-                {/* Filtro de fecha */}
-                <select
-                  value={dateRange}
-                  onChange={(e) => { setDateRange(e.target.value as DateRange); setCustomDateRange({ from: '', to: '' }); }}
-                  className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
-                >
-                  <option value="all">Todo el tiempo</option>
-                  <option value="7d">Últimos 7 días</option>
-                  <option value="30d">Últimos 30 días</option>
-                  <option value="custom">Personalizado</option>
-                </select>
-                
-                {dateRange === 'custom' && (
-                  <>
-                    <input
-                      type="date"
-                      value={customDateRange.from}
-                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, from: e.target.value }))}
-                      className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
-                    />
-                    <input
-                      type="date"
-                      value={customDateRange.to}
-                      onChange={(e) => setCustomDateRange(prev => ({ ...prev, to: e.target.value }))}
-                      className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm focus:outline-none focus:ring-2 focus:ring-white/50"
-                    />
-                  </>
-                )}
+        </div>
 
-                {/* Botones de exportación */}
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => downloadCSV('users')}
-                    disabled={exporting}
-                    className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Usuarios CSV</span>
-                  </button>
-                  <button
-                    onClick={() => downloadCSV('participations')}
-                    disabled={exporting}
-                    className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Participaciones CSV</span>
-                  </button>
-                  <button
-                    onClick={() => downloadCSV('incidents')}
-                    disabled={exporting}
-                    className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Incidencias CSV</span>
-                  </button>
-                  <button
-                    onClick={() => downloadCSV('feedback')}
-                    disabled={exporting}
-                    className="px-3 py-2 rounded-lg bg-white/10 border border-white/20 text-white text-sm hover:bg-white/20 transition disabled:opacity-50 flex items-center gap-1"
-                  >
-                    <Download className="w-4 h-4" />
-                    <span>Feedback CSV</span>
-                  </button>
-                </div>
+        {/* Navegación por pestañas */}
+        <div className="flex border-b border-neutral-200 bg-neutral-50 overflow-x-auto">
+          {[
+            { id: 'overview', label: 'Resumen', icon: BarChart2 },
+            { id: 'users', label: 'Usuarios', icon: Users },
+            { id: 'participations', label: 'Participaciones', icon: UserCheck },
+            { id: 'incidents', label: 'Incidencias', icon: AlertCircle },
+            { id: 'feedback', label: 'Calificaciones', icon: Star },
+          ].map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setViewMode(tab.id as ViewMode)}
+              className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition whitespace-nowrap ${
+                viewMode === tab.id
+                  ? 'text-uncp-verde border-b-2 border-uncp-verde bg-white'
+                  : 'text-text-tertiary hover:text-text-primary hover:bg-neutral-100'
+              }`}
+            >
+              <tab.icon className="w-4 h-4" />
+              {tab.label}
+              {viewMode === tab.id && sortedItems.length > 0 && (
+                <span className="ml-1 px-2 py-0.5 text-xs bg-uncp-verde/10 text-uncp-verde rounded-full">
+                  {sortedItems.length}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
 
-                {/* Indicador tiempo real */}
-                <div className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-green-500/20 border border-green-500/30">
-                  <Zap className="w-4 h-4 text-green-300 animate-pulse" />
-                  <span className="text-xs text-green-200">Tiempo real</span>
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  className="p-2 rounded-lg hover:bg-white/10 transition"
-                  title="Cerrar sesión"
-                >
-                  <LogOut className="w-5 h-5" />
-                </button>
-                <button
-                  onClick={onClose}
-                  className="p-2 rounded-lg hover:bg-white/10 transition"
-                  title="Cerrar panel"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-            </div>
-
-            {/* Navegación por pestañas */}
-            <div className="flex border-b border-neutral-200 bg-neutral-50 overflow-x-auto">
-              {[
-                { id: 'overview', label: 'Resumen', icon: BarChart2 },
-                { id: 'users', label: 'Usuarios', icon: Users },
-                { id: 'participations', label: 'Participaciones', icon: UserCheck },
-                { id: 'incidents', label: 'Incidencias', icon: AlertCircle },
-                { id: 'feedback', label: 'Calificaciones', icon: Star },
-              ].map(tab => (
-                <button
-                  key={tab.id}
-                  onClick={() => setViewMode(tab.id as ViewMode)}
-                  className={`flex items-center gap-2 px-4 py-3 text-sm font-medium transition whitespace-nowrap ${
-                    viewMode === tab.id
-                      ? 'text-uncp-verde border-b-2 border-uncp-verde bg-white'
-                      : 'text-text-tertiary hover:text-text-primary hover:bg-neutral-100'
-                  }`}
-                >
-                  <tab.icon className="w-4 h-4" />
-                  {tab.label}
-                  {viewMode === tab.id && sortedItems.length > 0 && (
-                    <span className="ml-1 px-2 py-0.5 text-xs bg-uncp-verde/10 text-uncp-verde rounded-full">
-                      {sortedItems.length}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </div>
-
-            {/* Contenido */}
-            <div className="flex-1 overflow-y-auto p-4">
-              {viewMode === 'overview' && (
-                <OverviewDashboard stats={stats} activities={activities} />
-              )}
-              {viewMode === 'users' && (
-                <UsersTable 
-                  items={sortedItems} 
-                  editingId={editingId}
-                  editData={editData}
-                  onEdit={handleEdit}
-                  onSave={handleConfirmEdit}
-                  onCancel={handleCancelEdit}
-                  onChange={handleSaveEdit}
-                  formatDate={formatDate}
-                  sortConfig={sortConfig}
-                  onSort={handleSort}
-                />
-              )}
-              {viewMode === 'participations' && (
-                <ParticipationsTable 
-                  items={sortedItems} 
-                  editingId={editingId}
-                  editData={editData}
-                  onEdit={handleEdit}
-                  onSave={handleConfirmEdit}
-                  onCancel={handleCancelEdit}
-                  onChange={handleSaveEdit}
-                  formatDate={formatDate}
-                  sortConfig={sortConfig}
-                  onSort={handleSort}
-                />
-              )}
-              {viewMode === 'incidents' && (
-                <IncidentsTable 
-                  items={sortedItems} 
-                  editingId={editingId}
-                  editData={editData}
-                  onEdit={handleEdit}
-                  onSave={handleConfirmEdit}
-                  onCancel={handleCancelEdit}
-                  onChange={handleSaveEdit}
-                  formatDate={formatDate}
-                  sortConfig={sortConfig}
-                  onSort={handleSort}
-                  getStatusColor={getStatusColor}
-                  getStatusLabel={getStatusLabel}
-                />
-              )}
-              {viewMode === 'feedback' && (
-                <FeedbackTable 
-                  items={sortedItems} 
-                  formatDate={formatDate}
-                  sortConfig={sortConfig}
-                  onSort={handleSort}
-                />
-              )}
-            </div>
-          </div>
-        )}
+        {/* Contenido */}
+        <div className="flex-1 overflow-y-auto p-4">
+          {viewMode === 'overview' && (
+            <OverviewDashboard stats={stats} activities={activities} />
+          )}
+          {viewMode === 'users' && (
+            <UsersTable 
+              items={sortedItems} 
+              editingId={editingId}
+              editData={editData}
+              onEdit={handleEdit}
+              onSave={handleConfirmEdit}
+              onCancel={handleCancelEdit}
+              onChange={handleSaveEdit}
+              formatDate={formatDate}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+            />
+          )}
+          {viewMode === 'participations' && (
+            <ParticipationsTable 
+              items={sortedItems} 
+              editingId={editingId}
+              editData={editData}
+              onEdit={handleEdit}
+              onSave={handleConfirmEdit}
+              onCancel={handleCancelEdit}
+              onChange={handleSaveEdit}
+              formatDate={formatDate}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+            />
+          )}
+          {viewMode === 'incidents' && (
+            <IncidentsTable 
+              items={sortedItems} 
+              editingId={editingId}
+              editData={editData}
+              onEdit={handleEdit}
+              onSave={handleConfirmEdit}
+              onCancel={handleCancelEdit}
+              onChange={handleSaveEdit}
+              formatDate={formatDate}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+              getStatusColor={getStatusColor}
+              getStatusLabel={getStatusLabel}
+            />
+          )}
+          {viewMode === 'feedback' && (
+            <FeedbackTable 
+              items={sortedItems} 
+              formatDate={formatDate}
+              sortConfig={sortConfig}
+              onSort={handleSort}
+            />
+          )}
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
 
 // ============================================
 // COMPONENTES DE VISTA

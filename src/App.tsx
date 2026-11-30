@@ -30,6 +30,12 @@ import { PWAInstallButton } from './components/PWAInstallButton';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TopControls } from './components/TopControls';
 import { usePWAInstall } from './hooks/usePWAInstall';
+import { useSupabaseAuth } from './hooks/useSupabaseAuth';
+import { useSupabaseData } from './hooks/useSupabaseData';
+import { AuthModalProvider, useAuthModal } from './context/AuthModalContext';
+import { AuthModal } from './components/Auth/AuthModal';
+import { TallyModalProvider, useTallyModal } from './context/TallyModalContext';
+import { TallyModal } from './components/Tally/TallyModal';
 
 // Drawer pages
 import {
@@ -49,9 +55,12 @@ import {
   ChatbotPage,
 } from './components/DrawerPages/DrawerPages';
 
-export default function App() {
-  // Language and translations
+// Inner component that uses AuthModal context
+const MainApp: React.FC = () => {
   const { language, setLanguage, t } = useI18n();
+  const { isOpen: authIsOpen, mode: authMode, closeAuthModal, returnTo } = useAuthModal();
+  const { profile, isRegistered, isLoading: authLoading, loginUser } = useSupabaseAuth();
+  const { incident: tallyIncident, participation: tallyParticipation } = useTallyModal();
 
   // User geolocation
   const {
@@ -70,13 +79,13 @@ export default function App() {
   const [showWelcome, setShowWelcome] = useState(true);
 
   // Navigation and filtering state
-  const [activeTab, setActiveTab] = useState<ActiveTab>('classifier');
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-  const [showIncidentModal, setShowIncidentModal] = useState(false);
-  const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
+    const [activeTab, setActiveTab] = useState<ActiveTab>('classifier');
+    const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+    const [showIncidentModal, setShowIncidentModal] = useState(false);
+    const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
   
-  // Reopen drawer state
-  const [reopenDrawer, setReopenDrawer] = useState(false);
+    // Reopen drawer state
+    const [reopenDrawer, setReopenDrawer] = useState(false);
 
   // PWA Install state
   const { isInstallable, isInstalled, install } = usePWAInstall();
@@ -115,16 +124,26 @@ export default function App() {
   }, []);
 
   // Complete the welcome screen
-  const handleWelcomeComplete = useCallback(() => {
-    try {
-      sessionStorage.setItem('ecouncp_welcome_shown', 'true');
-    } catch (error) {
-      console.warn('No se pudo guardar el estado de bienvenida:', error);
-    }
-    setShowWelcome(false);
-  }, []);
+    const handleWelcomeComplete = useCallback(() => {
+      try {
+        sessionStorage.setItem('ecouncp_welcome_shown', 'true');
+      } catch (error) {
+        console.warn('No se pudo guardar el estado de bienvenida:', error);
+      }
+      setShowWelcome(false);
+    }, []);
 
-  // Transition from classifier to map filtered by category
+    // Handle navigation after successful login
+    useEffect(() => {
+      if (returnTo && isRegistered && profile && !authLoading) {
+        // Small delay to ensure state is settled
+        setTimeout(() => {
+          window.location.href = returnTo;
+        }, 100);
+      }
+    }, [returnTo, isRegistered, profile, authLoading]);
+
+    // Transition from classifier to map filtered by category
   const handleFindOnMap = useCallback(
     (categoryId: string) => {
       setSelectedCategoryId(categoryId);
@@ -190,23 +209,23 @@ export default function App() {
   );
 
   // IMPORTANT: All Hooks are declared above this conditional.
-    if (showWelcome) {
-      return (
-        <WelcomeScreen onComplete={handleWelcomeComplete} language={language} />
-      );
-    }
-
-    // Main application with routing
+  if (showWelcome) {
     return (
-      <BrowserRouter>
-        <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col font-sans pb-20">
-          {/* Offline alert banner */}
-          <OfflineIndicator />
-          {/* Main content */}
-          <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6">
-          <Routes>
-            {/* Classifier tab - List view */}
-                        <Route path="/clasificador" element={
+      <WelcomeScreen onComplete={handleWelcomeComplete} language={language} />
+    );
+  }
+
+  // Main application with routing
+  return (
+    <BrowserRouter>
+      <div className="min-h-screen bg-bg-primary text-text-primary flex flex-col font-sans pb-20">
+        {/* Offline alert banner */}
+        <OfflineIndicator />
+        {/* Main content */}
+        <main className="flex-1 max-w-4xl w-full mx-auto px-4 py-4 sm:py-6">
+        <Routes>
+          {/* Classifier tab - List view */}
+                    <Route path="/clasificador" element={
                           <div className="space-y-4 animate-in fade-in duration-150">
                             {/* Top Controls - Only on Classifier main page, above banner, not sticky */}
                             <TopControls 
@@ -244,8 +263,8 @@ export default function App() {
                           </div>
                         } />
 
-            {/* Detail view - SIBLING route (not nested) */}
-            <Route path="/clasificador/residuo/:itemId" element={
+          {/* Detail view - SIBLING route (not nested) */}
+          <Route path="/clasificador/residuo/:itemId" element={
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div className="p-4 shadow-lg border border-[#D4A017]/30 bg-gradient-to-br from-[#0B5D3B] via-[#084C2E] to-[#1A1A1A] rounded-2xl">
                   <h2 className="text-lg font-black text-white tracking-tight">
@@ -265,8 +284,8 @@ export default function App() {
               </div>
             } />
 
-            {/* Map tab */}
-            <Route path="/mapa" element={
+          {/* Map tab */}
+          <Route path="/mapa" element={
               <div className="space-y-4 animate-in fade-in duration-150">
                 <div className="p-4 shadow-lg border border-[#D4A017]/30 bg-gradient-to-br from-[#0B5D3B] via-[#084C2E] to-[#1A1A1A] rounded-2xl">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -315,22 +334,22 @@ export default function App() {
               </div>
             } />
 
-            {/* Education tab */}
-            <Route path="/educacion" element={
+          {/* Education tab */}
+          <Route path="/educacion" element={
               <div className="animate-in fade-in duration-150">
                 <EducationGuide categories={categories} language={language} />
               </div>
             } />
 
-            {/* Survey tab */}
-            <Route path="/levantamiento" element={
+          {/* Survey tab */}
+          <Route path="/levantamiento" element={
               <div className="animate-in fade-in duration-150">
                 <SurveyExportModal />
               </div>
             } />
 
-            {/* Mi Participación tab */}
-            <Route path="/mi-participacion" element={
+          {/* Mi Participación tab */}
+          <Route path="/mi-participacion" element={
               <div className="animate-in fade-in duration-150">
                 <MiParticipacion
                   onClose={() => {
@@ -340,8 +359,8 @@ export default function App() {
               </div>
             } />
 
-            {/* Registro Participación tab */}
-            <Route path="/registro-participacion" element={
+          {/* Registro Participación tab */}
+          <Route path="/registro-participacion" element={
               <div className="animate-in fade-in duration-150">
                 <RegistroParticipacion
                   onBack={() => {
@@ -354,96 +373,96 @@ export default function App() {
               </div>
             } />
 
-            {/* Mis Reportes tab */}
-            <Route path="/mis-reportes" element={
+          {/* Mis Reportes tab */}
+          <Route path="/mis-reportes" element={
               <div className="animate-in fade-in duration-150">
                 <MisReportes />
               </div>
-            } />
+                          } />
 
-            {/* Drawer placeholder pages - Configuración */}
-            <Route path="/tema" element={
+                        {/* Drawer placeholder pages - Configuración */}
+          <Route path="/tema" element={
               <div className="animate-in fade-in duration-150">
                 <ThemeSettingsPage />
               </div>
             } />
-            <Route path="/idioma" element={
+          <Route path="/idioma" element={
               <div className="animate-in fade-in duration-150">
                 <LanguageSettingsPage />
               </div>
             } />
-            <Route path="/notificaciones" element={
+          <Route path="/notificaciones" element={
               <div className="animate-in fade-in duration-150">
                 <NotificationsSettingsPage />
               </div>
             } />
-            <Route path="/privacidad" element={
+          <Route path="/privacidad" element={
               <div className="animate-in fade-in duration-150">
                 <PrivacySettingsPage />
               </div>
             } />
 
-            {/* Drawer placeholder pages - Ayuda */}
-            <Route path="/faq" element={
+          {/* Drawer placeholder pages - Ayuda */}
+          <Route path="/faq" element={
               <div className="animate-in fade-in duration-150">
                 <FAQPage />
               </div>
             } />
-            <Route path="/tutorial" element={
+          <Route path="/tutorial" element={
               <div className="animate-in fade-in duration-150">
                 <TutorialPage />
               </div>
             } />
-            <Route path="/contacto" element={
+          <Route path="/contacto" element={
               <div className="animate-in fade-in duration-150">
                 <ContactPage />
               </div>
             } />
 
-            {/* Drawer placeholder pages - Asistente IA */}
-            <Route path="/chatbot" element={
+          {/* Drawer placeholder pages - Asistente IA */}
+          <Route path="/chatbot" element={
               <div className="animate-in fade-in duration-150">
                 <ChatbotPage />
               </div>
             } />
-            <Route path="/tips" element={
+          <Route path="/tips" element={
               <div className="animate-in fade-in duration-150">
                 <TipsPage />
               </div>
             } />
 
-            {/* Drawer placeholder pages - Aprender */}
-            <Route path="/glosario" element={
+          {/* Drawer placeholder pages - Aprender */}
+          <Route path="/glosario" element={
               <div className="animate-in fade-in duration-150">
                 <GlossaryPage />
               </div>
             } />
 
-            {/* Drawer placeholder pages - Sobre la App */}
-            <Route path="/creditos" element={
+          {/* Drawer placeholder pages - Sobre la App */}
+          <Route path="/creditos" element={
               <div className="animate-in fade-in duration-150">
                 <CreditsPage />
               </div>
             } />
-            <Route path="/version" element={
+          <Route path="/version" element={
               <div className="animate-in fade-in duration-150">
                 <VersionPage />
               </div>
             } />
-            <Route path="/compartir" element={
+          <Route path="/compartir" element={
               <div className="animate-in fade-in duration-150">
                 <SharePage />
               </div>
             } />
-            <Route path="/legal" element={
+          <Route path="/legal" element={
               <div className="animate-in fade-in duration-150">
                 <LegalPage />
               </div>
             } />
 
-            {/* Redirect root to clasificador */}
-            <Route index element={<Navigate to="/clasificador" replace />} />
-          </Routes>
+          {/* Redirect root to clasificador */}
+          <Route index element={<Navigate to="/clasificador" replace />} />
+        </Routes>
         </main>
         {/* Bottom navigation */}
         <BottomNav
@@ -468,7 +487,39 @@ export default function App() {
           points={points.map(p => ({ id: p.id, name: p.name, code: p.code }))}
           defaultPointId={incidentPointId}
         />
-      </div>
+        {/* Global Auth Modal */}
+                <AuthModal
+                  isOpen={authIsOpen}
+                  onClose={closeAuthModal}
+                  defaultMode={authMode}
+                />
+                {/* Tally Incident Modal - uses context state */}
+                        <TallyModal
+                          isOpen={tallyIncident.isOpen}
+                          onClose={tallyIncident.close}
+                          tallyUrl="https://tally.so/r/q5VQD2"
+                          title="Reportar Incidencia"
+                          prefillParams={tallyIncident.pointCode && tallyIncident.pointName ? { 'punto_codigo': tallyIncident.pointCode, 'punto_nombre': tallyIncident.pointName } : {}}
+                        />
+                        {/* Tally Participation Modal - uses context state */}
+                        <TallyModal
+                          isOpen={tallyParticipation.isOpen}
+                          onClose={tallyParticipation.close}
+                          tallyUrl="https://tally.so/r/yXYAXB"
+                          title="Registro de Participación"
+                        />
+              </div>
     </BrowserRouter>
+  );
+};
+
+// Root component with AuthModalProvider
+export default function App() {
+  return (
+    <AuthModalProvider>
+      <TallyModalProvider>
+        <MainApp />
+      </TallyModalProvider>
+    </AuthModalProvider>
   );
 }

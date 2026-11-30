@@ -59,25 +59,23 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   const drawerSections = [
-        {
-          key: 'aprender',
-          label: t('drawer_learn') || 'Aprender',
-          icon: <BookOpen className="w-5 h-5" />,
-          items: [
-            { key: 'education', label: t('nav_education') || 'Guía y Quiz', path: '/educacion' },
-          ],
-        },
-        {
-          key: 'participacion',
-          label: t('drawer_participation') || 'Mi Participación',
-          icon: <User className="w-5 h-5" />,
-          items: [
-            { key: 'registro_participacion', label: t('drawer_registration') || 'Registro de Participación', path: '/registro-participacion' },
-            { key: 'my_participation', label: t('nav_participation') || 'Mi historial', path: '/mi-participacion' },
-            { key: 'my_reports', label: t('incident_my_reports') || 'Mis reportes', path: '/mis-reportes' },
-          ],
-        },
-      ];
+    {
+      key: 'aprender',
+      label: t('drawer_learn') || 'Aprender',
+      icon: <BookOpen className="w-5 h-5" />,
+      items: [
+        { key: 'education', label: t('nav_education') || 'Guía y Quiz', path: '/educacion' },
+      ],
+    },
+    {
+      key: 'participacion',
+      label: t('drawer_participation') || 'Mi Participación',
+      icon: <User className="w-5 h-5" />,
+      items: [
+        { key: 'registro_participacion', label: t('drawer_registration') || 'Registro de Participación', path: '/registro-participacion' },
+      ],
+    },
+  ];
 
   const handleTabClick = (tabId: ActiveTab) => {
     if (tabId === 'more') {
@@ -185,23 +183,26 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   </button>
 
                   {expandedSections[section.key] && (
-                                      <div className="space-y-1 pl-12 animate-in slide-down duration-200">
-                                        {section.items.map((item) => (
-                                          <button
-                                            key={item.key}
-                                            onClick={() => {
-                                              navigate(item.path);
-                                              setShowMoreDrawer(false);
-                                              // Set a flag to show back button on the target page
-                                              sessionStorage.setItem('ecouncp_from_drawer', 'true');
-                                            }}
-                                            className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-neutral-50 transition-colors text-left"
-                                          >
-                                            <span className="text-sm font-medium text-text-secondary">{item.label}</span>
-                                          </button>
-                                        ))}
-                                      </div>
-                                    )}
+                                                        <div className="space-y-1 pl-12 animate-in slide-down duration-200">
+                                                          {section.items.map((item) => (
+                                                            <button
+                                                              key={item.key}
+                                                              onClick={() => {
+                                                                console.log('Navigating to:', item.path);
+                                                                navigate(item.path);
+                                                                setShowMoreDrawer(false);
+                                                                // Set a flag to show back button on the target page
+                                                                try {
+                                                                  sessionStorage.setItem('ecouncp_from_drawer', 'true');
+                                                                } catch (e) {}
+                                                              }}
+                                                              className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-neutral-50 transition-colors text-left"
+                                                            >
+                                                              <span className="text-sm font-medium text-text-secondary">{item.label}</span>
+                                                            </button>
+                                                          ))}
+                                                        </div>
+                                                      )}
                 </div>
               ))}
 

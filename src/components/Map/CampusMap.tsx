@@ -66,7 +66,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
   // Initialize Leaflet Map
   useEffect(() => {
-    if (!mapContainerRef.current || mapMode !== 'osm') return;
+    if (!mapContainerRef.current || mapMode !== 'osm') {
+      // Clean up map instance when leaving 'osm' mode
+      if (mapInstanceRef.current && mapMode !== 'osm') {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        markersLayerRef.current = null;
+        userMarkerRef.current = null;
+      }
+      return;
+    }
 
     if (!mapInstanceRef.current) {
       const map = L.map(mapContainerRef.current, {

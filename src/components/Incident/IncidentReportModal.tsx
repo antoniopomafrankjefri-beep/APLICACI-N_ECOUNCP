@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useI18n } from '../../hooks/useI18n';
-import { useUserRegistry } from '../../hooks/useUserRegistry';
+import { useSupabaseAuth } from '../../hooks/useSupabaseAuth';
 import { useActivityTracker } from '../../hooks/useActivityTracker';
-import { useCentralData } from '../../hooks/useCentralData';
-import { X, Camera, Image, MapPin, AlertCircle, CheckCircle, Clock, Loader2, Trash2, Eye } from 'lucide-react';
+import { useSupabaseData } from '../../hooks/useSupabaseData';
+import { supabase, isSupabaseConfigured } from '../../lib/supabase';
+import { X, Camera, Image, MapPin, AlertCircle, CheckCircle, Clock, Loader2, Trash2, Eye, Plus } from 'lucide-react';
 
 const INCIDENT_TYPES = [
   { value: 'damaged_bin', labelKey: 'incident_type_damaged_bin' },
@@ -31,13 +32,13 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
 }) => {
   const { t, language } = useI18n();
   const { track } = useActivityTracker();
-  const { getUserId, isRegistered, getAnonId } = useUserRegistry();
-  const { addIncident } = useCentralData();
+  const { getUserId, isRegistered, getAnonId } = useSupabaseAuth();
+  const { addIncident } = useSupabaseData();
   const [pointId, setPointId] = useState(defaultPointId || '');
   const [type, setType] = useState('');
   const [description, setDescription] = useState('');
-  const [photo, setPhoto] = useState<File | null>(null);
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [photos, setPhotos] = useState<File[]>([]);
+  const [photoPreviews, setPhotoPreviews] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -50,34 +51,49 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
   }, [isOpen, defaultPointId]);
 
   const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
+    const files = Array.from(e.target.files || []);
+    if (files.length === 0) return;
+    
+    const validFiles: File[] = [];
+    let hasError = false;
+    
+    files.forEach(file => {
       if (file.size > 5 * 1024 * 1024) {
         setError(t('incident_photo_size_error') || 'La foto no puede superar 5MB');
+        hasError = true;
         return;
       }
       if (!file.type.startsWith('image/')) {
         setError(t('incident_photo_type_error') || 'El archivo debe ser una imagen');
+        hasError = true;
         return;
       }
-      setPhoto(file);
-      setError(null);
-      
-      // Create preview
+      validFiles.push(file);
+    });
+    
+    if (hasError) return;
+    
+    if (photos.length + validFiles.length > 5) {
+      setError(t('incident_max_photos') || 'Máximo 5 fotos permitidas');
+      return;
+    }
+    
+    setPhotos(prev => [...prev, ...validFiles]);
+    setError(null);
+    
+    // Create previews
+    validFiles.forEach(file => {
       const reader = new FileReader();
       reader.onload = (event) => {
-        setPhotoPreview(event.target?.result as string);
+        setPhotoPreviews(prev => [...prev, event.target?.result as string]);
       };
       reader.readAsDataURL(file);
-    }
+    });
   };
 
-  const removePhoto = () => {
-    setPhoto(null);
-    setPhotoPreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+  const removePhoto = (index: number) => {
+    setPhotos(prev => prev.filter((_, i) => i !== index));
+    setPhotoPreviews(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async () => {
@@ -101,36 +117,30 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
       const userId = isRegistered ? getUserId() : getAnonId();
       const now = new Date().toISOString();
 
-      // Convert photo to base64 if exists
-      let photoBase64: string | undefined;
-      if (photo) {
-        photoBase64 = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result as string);
-          reader.readAsDataURL(photo);
-        });
-      }
-
       const incidentData = {
         userId,
         pointId,
         pointName: points.find(p => p.id === pointId)?.name || pointId,
         type,
         description: description.trim(),
-        photoUrl: photoBase64,
+        photoUrl: undefined, // Will be set after upload
         status: 'pending' as const,
         createdAt: now,
         isRegistered,
       };
 
-      // Save using centralized data hook
-      addIncident(incidentData);
+      // Save using centralized data hook (handles Supabase upload)
+      await addIncident({
+        ...incidentData,
+        photoFile: photos[0], // First photo as main, others could be handled in future
+        photoFiles: photos, // Pass all photos for multiple upload
+      });
 
       // Track activity
       track('incident_report', { 
         pointId, 
         type, 
-        hasPhoto: !!photo 
+        hasPhoto: photos.length > 0 
       });
 
       setSuccess(true);
@@ -139,8 +149,9 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
         onClose?.();
       }, 2000);
     } catch (e) {
+      const errorMessage = e instanceof Error ? e.message : (t('incident_error') || 'Error al enviar el reporte');
       console.error('Error submitting incident:', e);
-      setError(t('incident_error') || 'Error al enviar el reporte');
+      setError(errorMessage);
     } finally {
       setLoading(false);
     }
@@ -150,8 +161,8 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
     setPointId('');
     setType('');
     setDescription('');
-    setPhoto(null);
-    setPhotoPreview(null);
+    setPhotos([]);
+    setPhotoPreviews([]);
     setError(null);
     setSuccess(false);
     setLoading(false);
@@ -261,32 +272,39 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                 />
               </div>
 
-              {/* Photo */}
+              {/* Photos */}
               <div>
                 <label className="block text-sm font-medium text-text-secondary mb-2">
-                  {t('incident_photo') || 'Foto (opcional)'}
+                  {t('incident_photos') || 'Fotos (opcional, máx. 5)'} 
+                  {photos.length > 0 && <span className="text-sm text-gray-500 ml-2">({photos.length}/5)</span>}
                 </label>
-                <p className="text-xs text-text-tertiary mb-2">{t('incident_photo_help') || 'Máx. 5MB. Se eliminarán metadatos EXIF.'}</p>
+                <p className="text-xs text-text-tertiary mb-2">{t('incident_photo_help') || 'Máx. 5MB cada una. Se eliminarán metadatos EXIF.'}</p>
                 
-                {photoPreview ? (
-                  <div className="relative group">
-                    <div className="aspect-video rounded-lg overflow-hidden bg-neutral-100">
-                      <img 
-                        src={photoPreview} 
-                        alt="Vista previa" 
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={removePhoto}
-                      className="absolute top-2 right-2 p-1.5 bg-red-500/90 text-white rounded-full hover:bg-red-600 transition opacity-0 group-hover:opacity-100"
-                      aria-label="Eliminar foto"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
+                {/* Photo previews */}
+                {photoPreviews.length > 0 && (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-3">
+                    {photoPreviews.map((preview, index) => (
+                      <div key={index} className="relative group aspect-video rounded-lg overflow-hidden bg-neutral-100">
+                        <img 
+                          src={preview} 
+                          alt={"Vista previa " + (index + 1)} 
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removePhoto(index)}
+                          className="absolute top-2 right-2 p-1.5 bg-red-500/90 text-white rounded-full hover:bg-red-600 transition opacity-0 group-hover:opacity-100"
+                          aria-label="Eliminar foto"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
-                ) : (
+                )}
+
+                {/* Upload area */}
+                {photos.length < 5 && (
                   <div 
                     className="border-2 border-dashed border-neutral-300 rounded-lg p-6 text-center hover:border-uncp-verde hover:bg-uncp-verde/5 transition cursor-pointer"
                     onClick={() => fileInputRef.current?.click()}
@@ -295,12 +313,13 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
                       ref={fileInputRef}
                       type="file"
                       accept="image/*"
+                      multiple
                       onChange={handlePhotoSelect}
                       className="hidden"
                     />
-                    <Camera className="w-10 h-10 mx-auto text-neutral-400 mb-2" />
+                    <Plus className="w-10 h-10 mx-auto text-neutral-400 mb-2" />
                     <p className="text-sm text-text-secondary">
-                      {t('incident_click_upload') || 'Haz clic para subir una foto'}
+                      {t('incident_click_upload') || 'Haz clic para subir fotos'}
                     </p>
                     <p className="text-xs text-text-tertiary">
                       {t('incident_drag_drop') || 'O arrastra y suelta aquí'}
@@ -320,7 +339,7 @@ export const IncidentReportModal: React.FC<IncidentReportModalProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 rounded-xl bg-uncp-verde text-white font-medium hover:bg-uncp-verdeOscuro disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+                className="w-full py-3 px-4 rounded-xl bg-uncp-verdeOscuro text-white font-medium hover:bg-uncp-verdeOscuro/90 disabled:opacity-50 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
                 {loading ? (
                   <>

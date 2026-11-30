@@ -22,9 +22,9 @@ import { haversineDistance, formatDistance } from '../../utils/distance';
 import { CategoryPill } from '../Classifier/CategoryPill';
 import { useOnlineStatus } from '../../hooks/useOnlineStatus';
 import { useI18n } from '../../hooks/useI18n';
-import { 
-  getStationPhotoSync, 
-  getStationCategoryColors 
+import {
+  getStationPhotoSync,
+  getStationCategoryColors
 } from '../../utils/photos';
 
 interface PointDetailModalProps {
@@ -64,11 +64,11 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
   };
 
   const handleViewOnMap = () => {
-    onClose();
-    window.location.hash = `point-${point.id}`;
-  };
+      onClose();
+      window.location.hash = `point-${point.id}`;
+    };
 
-  const getConservationLabel = () => {
+    const getConservationLabel = () => {
     switch (point.conservationState) {
       case 'bueno':
         return { text: t('condition_good'), color: 'bg-uncp-verde-pale text-uncp-verde border-uncp-verde/30', icon: <CheckCircle2 className="w-3 h-3" /> };
@@ -103,20 +103,27 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
   const isRealPhoto = photoData.source === 'data';
 
   // Group bins by category and count total bins per category - ONLY show bins with quantity > 0
-    const binsByCategory = new Map<string, { category: Category; quantity: number; binCount: number }>();
-    point.bins
-      .filter(bin => bin.quantity > 0)
-      .forEach(bin => {
-        const category = categoryMap.get(bin.categoryId);
-        if (!category) return;
-        const existing = binsByCategory.get(bin.categoryId);
-        if (existing) {
-          existing.quantity += bin.quantity;
-          existing.binCount += 1;
-        } else {
-          binsByCategory.set(bin.categoryId, { category, quantity: bin.quantity, binCount: 1 });
-        }
-      });
+  const binsByCategory = new Map<string, { category: Category; quantity: number; binCount: number }>();
+  point.bins
+    .filter(bin => bin.quantity > 0)
+    .forEach(bin => {
+      const category = categoryMap.get(bin.categoryId);
+      if (!category) return;
+      const existing = binsByCategory.get(bin.categoryId);
+      if (existing) {
+        existing.quantity += bin.quantity;
+        existing.binCount += 1;
+      } else {
+        binsByCategory.set(bin.categoryId, { category, quantity: bin.quantity, binCount: 1 });
+      }
+    });
+
+  // Tally incident form URL
+  const TALLY_INCIDENT_URL = 'https://tally.so/r/q5VQD2';
+  const tallyPrefillParams = {
+    'punto_codigo': point.code,
+    'punto_nombre': point.name,
+  };
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
@@ -281,64 +288,66 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
           )}
 
           {/* Navigation Button - Primary Action */}
-                              <div className="pt-2 space-y-3">
-                                {/* Report Incident Button */}
-                                <button
-                                  onClick={() => {
-                                    setIncidentPointId(point.id);
-                                    setShowIncidentModal(true);
-                                    onClose();
-                                  }}
-                                  className="w-full flex items-center justify-center gap-2.5 py-3 px-5 rounded-xl border-2 border-uncp-dorado/50 bg-white hover:bg-uncp-dorado/5 text-uncp-dorado font-semibold text-base transition-all duration-200"
-                                >
-                                  <AlertCircle className="w-5 h-5" />
-                                  <span>{t('incident_title') || 'Reportar incidencia'}</span>
-                                </button>
+                    <div className="pt-2 space-y-3">
+                      {/* Report Incident Button - Direct Tally link like "Registrarme en EcoUNCP" */}
+                      <button
+                        onClick={() => {
+                          const params = new URLSearchParams({
+                            'punto_codigo': point.code,
+                            'punto_nombre': point.name,
+                          });
+                          window.open(`https://tally.so/r/q5VQD2?${params.toString()}`, '_blank', 'noopener,noreferrer');
+                        }}
+                        className="w-full flex items-center justify-center gap-2.5 py-3 px-5 rounded-xl border-2 border-black text-black font-semibold text-base hover:bg-neutral-100 transition-colors"
+                      >
+                        <AlertCircle className="w-5 h-5" />
+                        <span>{t('tally_incident_title') || 'Reportar incidencia'}</span>
+                      </button>
 
-                                {isOnline && userCoords ? (
-                        <button
-                          onClick={handleStartNavigation}
-                          className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl bg-green-700 hover:bg-green-600 active:scale-[0.99] text-white font-semibold text-base shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-                        >
-                          <Navigation className="w-5 h-5 fill-white" />
-                          <span>{t('navigate_button')}</span>
-                          <ExternalLink className="w-4 h-4 opacity-80" />
-                        </button>
-                      ) : isOnline && !userCoords ? (
-                        <div className="space-y-2">
-                          <button
-                            onClick={() => {
-                              if ('geolocation' in navigator) {
-                                navigator.geolocation.getCurrentPosition(
-                                  () => {},
-                                  () => {}
-                                );
-                              }
-                            }}
-                            className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl border-2 border-dashed border-uncp-verde/50 bg-uncp-verde-pale/50 hover:bg-uncp-verde-pale text-uncp-verde font-semibold text-base transition-all duration-200"
-                          >
-                            <MapPin className="w-5 h-5" />
-                            <span>{t('use_gps_device')}</span>
-                          </button>
-                          <p className="text-center text-xs text-text-tertiary">
-                            {t('gps_permission_note')}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          <button
-                            disabled
-                            className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl bg-neutral-200 text-text-tertiary font-semibold text-base cursor-not-allowed"
-                          >
-                            <WifiOff className="w-5 h-5" />
-                            <span>{t('navigate_disabled_offline')}</span>
-                          </button>
-                          <p className="text-center text-xs text-text-tertiary">
-                            {t('offline_notice')}
-                          </p>
-                        </div>
-                      )}
-                    </div>
+            {isOnline && userCoords ? (
+              <button
+                onClick={handleStartNavigation}
+                className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl bg-green-700 hover:bg-green-600 active:scale-[0.99] text-white font-semibold text-base shadow-lg transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+              >
+                <Navigation className="w-5 h-5 fill-white" />
+                <span>{t('navigate_button')}</span>
+                <ExternalLink className="w-4 h-4 opacity-80" />
+              </button>
+            ) : isOnline && !userCoords ? (
+              <div className="space-y-2">
+                <button
+                  onClick={() => {
+                    if ('geolocation' in navigator) {
+                      navigator.geolocation.getCurrentPosition(
+                        () => {},
+                        () => {}
+                      );
+                    }
+                  }}
+                  className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl border-2 border-dashed border-uncp-verde/50 bg-uncp-verde-pale/50 hover:bg-uncp-verde-pale text-uncp-verde font-semibold text-base transition-all duration-200"
+                >
+                  <MapPin className="w-5 h-5" />
+                  <span>{t('use_gps_device')}</span>
+                </button>
+                <p className="text-center text-xs text-text-tertiary">
+                  {t('gps_permission_note')}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <button
+                  disabled
+                  className="w-full flex items-center justify-center gap-2.5 py-4 px-5 rounded-xl bg-neutral-200 text-text-tertiary font-semibold text-base cursor-not-allowed"
+                >
+                  <WifiOff className="w-5 h-5" />
+                  <span>{t('navigate_disabled_offline')}</span>
+                </button>
+                <p className="text-center text-xs text-text-tertiary">
+                  {t('offline_notice')}
+                </p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

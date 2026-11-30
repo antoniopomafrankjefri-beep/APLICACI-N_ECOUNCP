@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useI18n } from '../hooks/useI18n';
-import { useFeedbackTracker } from '../hooks/useActivityTracker';
-import { useUserRegistry } from '../hooks/useUserRegistry';
-import { useCentralData } from '../hooks/useCentralData';
+import { useSupabaseAuth } from '../hooks/useSupabaseAuth';
+import { useSupabaseData } from '../hooks/useSupabaseData';
 import { Star, Send, X, Loader2, MessageSquare, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
 
 type FeedbackType = 'simple' | 'stars' | 'survey';
@@ -72,9 +71,8 @@ export const UtilityFeedback: React.FC<UtilityFeedbackProps> = ({
   surveyId = 'general_feedback',
 }) => {
   const { t, language } = useI18n();
-  const { trackFeedback } = useFeedbackTracker();
-  const { getUserId, isRegistered, getAnonId } = useUserRegistry();
-  const { addFeedback } = useCentralData();
+  const { getUserId, isRegistered, getAnonId } = useSupabaseAuth();
+  const { addFeedback } = useSupabaseData();
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
@@ -137,13 +135,10 @@ export const UtilityFeedback: React.FC<UtilityFeedbackProps> = ({
           timestamp: new Date().toISOString(),
         };
 
-        // Track as feedback activity
-        trackFeedback(data.useful === true || data.rating >= 4, context);
-
-        // Save to centralized data
-        addFeedback({
+        // Save to Supabase
+        await addFeedback({
           userId,
-          firstName: isRegistered ? undefined : undefined, // Will be filled by profile if registered
+          firstName: isRegistered ? undefined : undefined,
           lastName: isRegistered ? undefined : undefined,
           email: isRegistered ? undefined : undefined,
           rating: data.rating || (data.useful === true ? 5 : 1),
@@ -170,7 +165,8 @@ export const UtilityFeedback: React.FC<UtilityFeedbackProps> = ({
           onClose?.();
         }, 2000);
       } catch (e) {
-        console.warn('Error saving response:', e);
+        console.error('Error saving response:', e);
+        throw e;
       } finally {
         setLoading(false);
       }
