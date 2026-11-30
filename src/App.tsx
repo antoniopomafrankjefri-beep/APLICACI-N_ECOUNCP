@@ -79,15 +79,18 @@ const MainApp: React.FC = () => {
   const [showWelcome, setShowWelcome] = useState(true);
 
   // Navigation and filtering state
-    const [activeTab, setActiveTab] = useState<ActiveTab>('classifier');
-    const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
-    const [showIncidentModal, setShowIncidentModal] = useState(false);
-    const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
- 
-    // Reopen drawer state
-    const [reopenDrawer, setReopenDrawer] = useState(false);
+      const [activeTab, setActiveTab] = useState<ActiveTab>('classifier');
+      const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
+      const [showIncidentModal, setShowIncidentModal] = useState(false);
+      const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
 
-  // PWA Install state
+      // Reopen drawer state
+      const [reopenDrawer, setReopenDrawer] = useState(false);
+    
+      // Navigation after GPS flag
+      const [navigateAfterGps, setNavigateAfterGps] = useState(false);
+
+    // PWA Install state
   const { isInstallable, isInstalled, install } = usePWAInstall();
   const isOnline = useOnlineStatus();
 
@@ -199,7 +202,19 @@ const MainApp: React.FC = () => {
       return closest;
     }, [eligiblePoints, userCoords]);
 
-  // Get the selected category object
+      // Auto-navigate to nearest point in Google Maps after GPS is obtained
+      useEffect(() => {
+        if (navigateAfterGps && userCoords && nearestPoint && selectedCategoryId) {
+          // Small delay to ensure state is settled
+          setTimeout(() => {
+            const url = `https://www.google.com/maps/dir/?api=1&destination=${nearestPoint.lat},${nearestPoint.lng}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+            setNavigateAfterGps(false);
+          }, 300);
+        }
+      }, [navigateAfterGps, userCoords, nearestPoint, selectedCategoryId]);
+
+      // Get the selected category object
   const activeCategoryObj = useMemo(() => {
     if (!selectedCategoryId) {
       return null;
@@ -210,14 +225,22 @@ const MainApp: React.FC = () => {
   }, [categories, selectedCategoryId]);
 
   // Guide character action handler
-  const handleGuideAction = useCallback(
-    (action: string, message?: string) => {
-      console.log('[Guide] Action:', action, 'Message:', message);
-    },
-    []
-  );
+    const handleGuideAction = useCallback(
+      (action: string, message?: string) => {
+        console.log('[Guide] Action:', action, 'Message:', message);
+      },
+      []
+    );
 
-  // IMPORTANT: All Hooks are declared above this conditional.
+    // Request GPS and navigate to nearest point in Google Maps
+    const handleRequestGpsAndNavigate = useCallback(() => {
+      if (selectedCategoryId) {
+        setNavigateAfterGps(true);
+      }
+      requestGps();
+    }, [requestGps, selectedCategoryId]);
+
+    // IMPORTANT: All Hooks are declared above this conditional.
   if (showWelcome) {
     return (
       <WelcomeScreen onComplete={handleWelcomeComplete} language={language} />
@@ -321,17 +344,17 @@ const MainApp: React.FC = () => {
                   </div>
                 </div>
                 <EnhancedNearestPointBanner
-                                  nearestPoint={nearestPoint}
-                                  category={activeCategoryObj}
-                                  userCoords={userCoords}
-                                  language={language}
-                                  onOpenPoint={() => {}}
-                                  onSelectReferenceSpot={setManualReference}
-                                  onRequestGps={requestGps}
-                                  gpsStatus={gpsStatus}
-                                  eligiblePoints={eligiblePoints}
-                                  onGuideAction={handleGuideAction}
-                                />
+                                                  nearestPoint={nearestPoint}
+                                                  category={activeCategoryObj}
+                                                  userCoords={userCoords}
+                                                  language={language}
+                                                  onOpenPoint={() => {}}
+                                                  onSelectReferenceSpot={setManualReference}
+                                                  onRequestGps={handleRequestGpsAndNavigate}
+                                                  gpsStatus={gpsStatus}
+                                                  eligiblePoints={eligiblePoints}
+                                                  onGuideAction={handleGuideAction}
+                                                />
                 <CampusMap
                   points={points}
                   categories={categories}
