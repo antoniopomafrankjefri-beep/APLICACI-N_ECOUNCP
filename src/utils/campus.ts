@@ -6,16 +6,16 @@ export interface CampusReferenceSpot {
 }
 
 export const UNCP_CAMPUS_CENTER = {
-  lat: -12.0322,
-  lng: -75.2370,
-  zoom: 17,
+  lat: -12.03267,
+  lng: -75.23658,
+  zoom: 16,
   minZoom: 15,
   maxZoom: 19,
 };
 
 export const UNCP_CAMPUS_BOUNDS: [[number, number], [number, number]] = [
-  [-12.0350, -75.2410], // Southwest
-  [-12.0300, -75.2330], // Northeast
+  [-12.0355, -75.2405], // Southwest - padded to include all points
+  [-12.0300, -75.2330], // Northeast - padded to include all points
 ];
 
 export const CAMPUS_REFERENCE_SPOTS: CampusReferenceSpot[] = [
