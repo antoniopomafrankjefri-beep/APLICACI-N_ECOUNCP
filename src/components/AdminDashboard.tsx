@@ -855,9 +855,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ isOpen, onClose 
                       onChange={(e) => setCustomDateRange(prev => ({ ...prev, to: e.target.value }))}
                       className="px-3 py-1.5 rounded-lg border border-neutral-300 text-sm focus:ring-2 focus:ring-uncp-verde"
                     />
-                  </>}
-                
-                {/* Module Filter */}
+                  </>)}
+               
+                                  {/* Module Filter */}
                 <select
                   value={filterModule}
                   onChange={(e) => setFilterModule(e.target.value)}

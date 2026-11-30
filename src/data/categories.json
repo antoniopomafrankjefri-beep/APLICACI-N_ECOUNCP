@@ -144,6 +144,30 @@
     "confirmationStatus": "confirmed"
   },
   {
+    "id": "inorganico",
+    "name": {
+      "es": "Inorgánicos",
+      "pt": "Inorgânicos",
+      "en": "Inorganic"
+    },
+    "containerColorName": {
+      "es": "Marrón",
+      "pt": "Marrom",
+      "en": "Brown"
+    },
+    "colorHex": "#78350F",
+    "textColorHex": "#FFFFFF",
+    "borderHex": "#451A03",
+    "iconName": "Package",
+    "description": {
+      "es": "Residuos inorgánicos no reciclables: cerámicos, porcelana, espejos, vidrios planos, tecnopor y mezclas no separables.",
+      "pt": "Resíduos inorgânicos não recicláveis: cerâmicas, porcelana, espelhos, vidros planos, isopor e misturas não separáveis.",
+      "en": "Non-recyclable inorganic waste: ceramics, porcelain, mirrors, flat glass, styrofoam, and non-separable mixtures."
+    },
+    "ntpNorm": "NTP 900.058:2019",
+    "confirmationStatus": "confirmed"
+  },
+  {
     "id": "peligroso",
     "name": {
       "es": "Peligrosos",

@@ -41,6 +41,7 @@ interface EnhancedNearestPointBannerProps {
   onSelectReferenceSpot: (spotId: string) => void;
   onRequestGps: () => void;
   gpsStatus: string;
+  eligiblePoints?: DisposalPoint[]; // Puntos que coinciden con la categoría seleccionada
   // Callbacks para integración con personaje guía
   onGuideAction?: (action: 'point' | 'speak' | 'celebrate' | 'idle', message?: string) => void;
 }
@@ -55,6 +56,7 @@ function EnhancedNearestPointBanner(props: EnhancedNearestPointBannerProps) {
     onSelectReferenceSpot,
     onRequestGps,
     gpsStatus,
+    eligiblePoints,
     onGuideAction,
   } = props;
   const { t } = useI18n();
@@ -161,6 +163,49 @@ function EnhancedNearestPointBanner(props: EnhancedNearestPointBannerProps) {
 
   // Renderizado principal
   if (!nearestPoint) {
+    // Determinar si hay puntos para esta categoría pero no tenemos GPS
+    const hasCategoryFilter = !!category;
+    const hasEligiblePoints = eligiblePoints && eligiblePoints.length > 0;
+    
+    if (hasCategoryFilter && hasEligiblePoints) {
+      // Hay puntos pero no hay ubicación del usuario
+      return (
+        <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3 animate-in fade-in duration-200">
+          <div className="p-3 bg-blue-50 rounded-xl border border-blue-200 text-xs text-blue-800 flex items-center gap-2">
+            <MapPin className="w-4 h-4 text-blue-600 shrink-0" />
+            <span>{t('enable_gps_for_nearest') || 'Activa GPS o elige un punto de referencia para encontrar el punto más cercano.'}</span>
+          </div>
+          
+          <div className="text-xs text-slate-700 text-center">
+            {t('points_available_for_category', { 
+              count: eligiblePoints.length, 
+              category: category?.name[language] || category?.name.es 
+            }) || `Hay ${eligiblePoints.length} punto(s) con contenedor ${category?.name[language] || category?.name.es} en el campus.`}
+          </div>
+          
+          {userCoords === null && gpsStatus !== 'active' && (
+            <div className="pt-2 space-y-2">
+              <button
+                onClick={onRequestGps}
+                className="w-full py-2 px-3 bg-uncp-verde text-white text-sm font-semibold rounded-xl hover:bg-uncp-verde-dark transition flex items-center justify-center gap-2"
+              >
+                <Locate className="w-4 h-4" />
+                <span>{t('use_gps_device') || 'Usar GPS del dispositivo'}</span>
+              </button>
+              <button
+                onClick={() => setShowLocationPicker(true)}
+                className="w-full py-2 px-3 border-2 border-uncp-verde text-uncp-verde text-sm font-semibold rounded-xl hover:bg-uncp-verde-pale transition flex items-center justify-center gap-2"
+              >
+                <MapPin className="w-4 h-4" />
+                <span>{t('select_reference_spot') || 'Elegir punto de referencia en el campus'}</span>
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    }
+    
+    // Realmente no hay puntos para esta categoría
     return (
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3 animate-in fade-in duration-200">
         <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-800 flex items-center gap-2">

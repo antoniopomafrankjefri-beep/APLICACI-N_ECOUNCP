@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { UserCoords } from '../types';
-import { CAMPUS_REFERENCE_SPOTS, UNCP_CAMPUS_CENTER } from '../utils/campus';
+import { CAMPUS_REFERENCE_SPOTS } from '../utils/campus';
 
 interface GeolocationState {
   coords: UserCoords | null;
@@ -18,6 +18,7 @@ export function useGeolocation(): GeolocationState {
   const [gpsStatus, setGpsStatus] = useState<'idle' | 'searching' | 'active' | 'denied' | 'error' | 'blocked'>('idle');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [permissionState, setPermissionState] = useState<PermissionState | 'prompt' | 'unsupported'>('prompt');
+  const watchIdRef = useRef<number | null>(null);
   const permissionCheckedRef = useRef(false);
   const retryTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -51,8 +52,16 @@ export function useGeolocation(): GeolocationState {
     setErrorMessage(null);
   }, []);
 
-  // Request GPS using native browser API
-  const requestGps = useCallback(() => {
+  // Stop watching position
+  const stopWatching = useCallback(() => {
+    if (watchIdRef.current !== null) {
+      navigator.geolocation.clearWatch(watchIdRef.current);
+      watchIdRef.current = null;
+    }
+  }, []);
+
+  // Start watching position with watchPosition for continuous updates
+  const startWatching = useCallback(() => {
     if (!navigator.geolocation) {
       setGpsStatus('error');
       setErrorMessage('Tu navegador no soporta geolocalización.');
@@ -66,6 +75,9 @@ export function useGeolocation(): GeolocationState {
       return;
     }
 
+    // Clear any existing watch
+    stopWatching();
+
     if (retryTimeoutRef.current) {
       clearTimeout(retryTimeoutRef.current);
     }
@@ -73,7 +85,8 @@ export function useGeolocation(): GeolocationState {
     setGpsStatus('searching');
     setErrorMessage(null);
 
-    navigator.geolocation.getCurrentPosition(
+    // Use watchPosition for continuous GPS updates
+    watchIdRef.current = navigator.geolocation.watchPosition(
       (position) => {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
@@ -121,42 +134,16 @@ export function useGeolocation(): GeolocationState {
         maximumAge: 0, // Force fresh GPS reading
       }
     );
-  }, [permissionState]);
+  }, [permissionState, stopWatching]);
 
-  // Auto-request GPS on mount - only once, with fresh GPS
-  useEffect(() => {
-    if ('geolocation' in navigator && !permissionCheckedRef.current) {
-      navigator.geolocation.getCurrentPosition(
-        (position) => {
-          const lat = position.coords.latitude;
-          const lng = position.coords.longitude;
-          const accuracy = position.coords.accuracy;
+  // Request GPS - starts watching
+  const requestGps = useCallback(() => {
+    startWatching();
+  }, [startWatching]);
 
-          const isValidPosition = 
-            !(lat === 0 && lng === 0) &&
-            lat >= -90 && lat <= 90 &&
-            lng >= -180 && lng <= 180 &&
-            accuracy <= 1000;
-
-          if (isValidPosition) {
-            setCoords({ lat, lng, accuracy, isCustomReference: false });
-            setGpsStatus('active');
-          } else {
-            setGpsStatus('idle');
-          }
-        },
-        () => {
-          // Permission denied or error - keep idle, let user choose manually
-          setGpsStatus('idle');
-        },
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-      );
-      permissionCheckedRef.current = true;
-    }
-  }, []);
-
-  // Manual reference selection
+  // Manual reference selection - stops GPS watching
   const setManualReference = useCallback((spotId: string) => {
+    stopWatching();
     const spot = CAMPUS_REFERENCE_SPOTS.find((s) => s.id === spotId) || CAMPUS_REFERENCE_SPOTS[0];
     setCoords({
       lat: spot.lat,
@@ -165,16 +152,17 @@ export function useGeolocation(): GeolocationState {
       referenceName: spot.name.es,
     });
     setGpsStatus('idle');
-  }, []);
+  }, [stopWatching]);
 
-  // Cleanup timeouts on unmount
+  // Cleanup watch on unmount
   useEffect(() => {
     return () => {
+      stopWatching();
       if (retryTimeoutRef.current) {
         clearTimeout(retryTimeoutRef.current);
       }
     };
-  }, []);
+  }, [stopWatching]);
 
   return {
     coords,

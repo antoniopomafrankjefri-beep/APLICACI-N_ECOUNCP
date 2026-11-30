@@ -83,7 +83,7 @@ const MainApp: React.FC = () => {
     const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(null);
     const [showIncidentModal, setShowIncidentModal] = useState(false);
     const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
-  
+ 
     // Reopen drawer state
     const [reopenDrawer, setReopenDrawer] = useState(false);
 
@@ -99,6 +99,14 @@ const MainApp: React.FC = () => {
   // Check if welcome screen was already shown
   useEffect(() => {
     try {
+      // Permitir reset via query param ?reset=true
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reset') === 'true') {
+        sessionStorage.removeItem('ecouncp_welcome_shown');
+        sessionStorage.removeItem('ecouncp_reopen_drawer');
+        // Limpiar el query param para no repetir
+        window.history.replaceState({}, '', window.location.pathname);
+      }
       const hasSeenWelcome = sessionStorage.getItem('ecouncp_welcome_shown');
       if (hasSeenWelcome) {
         setShowWelcome(false);
@@ -162,33 +170,34 @@ const MainApp: React.FC = () => {
     );
   }, [points, selectedCategoryId]);
 
-  // Calculate the nearest disposal point
-  const nearestPoint = useMemo(() => {
-    if (eligiblePoints.length === 0 || !userCoords) {
-      return null;
-    }
-    let closest: DisposalPoint = eligiblePoints[0];
-    let minDistance = haversineDistance(
-      userCoords.lat,
-      userCoords.lng,
-      closest.lat,
-      closest.lng
-    );
-    for (let i = 1; i < eligiblePoints.length; i++) {
-      const point = eligiblePoints[i];
-      const distance = haversineDistance(
+  // Calculate the nearest disposal point - ONLY using real GPS coordinates
+    const nearestPoint = useMemo(() => {
+      // Solo calcular si tenemos coordenadas reales del usuario (GPS o referencia manual)
+      if (eligiblePoints.length === 0 || !userCoords) {
+        return null;
+      }
+      let closest: DisposalPoint = eligiblePoints[0];
+      let minDistance = haversineDistance(
         userCoords.lat,
         userCoords.lng,
-        point.lat,
-        point.lng
+        closest.lat,
+        closest.lng
       );
-      if (distance < minDistance) {
-        minDistance = distance;
-        closest = point;
+      for (let i = 1; i < eligiblePoints.length; i++) {
+        const point = eligiblePoints[i];
+        const distance = haversineDistance(
+          userCoords.lat,
+          userCoords.lng,
+          point.lat,
+          point.lng
+        );
+        if (distance < minDistance) {
+          minDistance = distance;
+          closest = point;
+        }
       }
-    }
-    return closest;
-  }, [eligiblePoints, userCoords]);
+      return closest;
+    }, [eligiblePoints, userCoords]);
 
   // Get the selected category object
   const activeCategoryObj = useMemo(() => {
@@ -312,16 +321,17 @@ const MainApp: React.FC = () => {
                   </div>
                 </div>
                 <EnhancedNearestPointBanner
-                  nearestPoint={nearestPoint}
-                  category={activeCategoryObj}
-                  userCoords={userCoords}
-                  language={language}
-                  onOpenPoint={() => {}}
-                  onSelectReferenceSpot={setManualReference}
-                  onRequestGps={requestGps}
-                  gpsStatus={gpsStatus}
-                  onGuideAction={handleGuideAction}
-                />
+                                  nearestPoint={nearestPoint}
+                                  category={activeCategoryObj}
+                                  userCoords={userCoords}
+                                  language={language}
+                                  onOpenPoint={() => {}}
+                                  onSelectReferenceSpot={setManualReference}
+                                  onRequestGps={requestGps}
+                                  gpsStatus={gpsStatus}
+                                  eligiblePoints={eligiblePoints}
+                                  onGuideAction={handleGuideAction}
+                                />
                 <CampusMap
                   points={points}
                   categories={categories}
@@ -468,15 +478,15 @@ const MainApp: React.FC = () => {
         <BottomNav
           activeTab={activeTab}
           onChangeTab={(tab) => {
-            const routes: Record<ActiveTab, string> = {
-              classifier: '/clasificador',
-              map: '/mapa',
-              survey: '/levantamiento',
-            };
-            if (routes[tab]) {
-              setActiveTab(tab);
-            }
-          }}
+                      const routes: Partial<Record<ActiveTab, string>> = {
+                        classifier: '/clasificador',
+                        map: '/mapa',
+                        survey: '/levantamiento',
+                      };
+                      if (routes[tab]) {
+                        setActiveTab(tab);
+                      }
+                    }}
           reopenDrawer={reopenDrawer}
           filteredCategoryCount={selectedCategoryId ? eligiblePoints.length : undefined}
         />

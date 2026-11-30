@@ -129,10 +129,21 @@ export const colors = {
       markerText: '#FFFFFF',
       markerRing: 'rgba(120, 53, 15, 0.4)'
     },
+    inorganico: { 
+      bg: '#78350F', 
+      text: '#FFFFFF', 
+      border: '#92400E', 
+      icon: 'Package',
+      label: { es: 'Marrón', pt: 'Marrom', en: 'Brown' },
+      accent: '#78350F',
+      markerBg: '#78350F',
+      markerText: '#FFFFFF',
+      markerRing: 'rgba(120, 53, 15, 0.4)'
+    },
   },
 
   // Paleta EcoDato / Badges informativos (usando colores institucionales)
-  eco: {
+  ecodato: {
     panda: '#4B5563',
     pandaLight: '#F3F4F6',
     leaf: '#006000',        // Verde UNCP
