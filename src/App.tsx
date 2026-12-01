@@ -14,7 +14,6 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { WasteClassifier } from './components/Classifier/WasteClassifier';
 import { WasteDetail } from './components/Classifier/WasteDetail';
 import { CampusMap } from './components/Map/CampusMap';
-import { EnhancedNearestPointBanner } from './components/Recommendation/EnhancedNearestPointBanner';
 import { EducationGuide } from './components/Education/EducationGuide';
 import { SurveyExportModal } from './components/FieldSurvey/SurveyExportModal';
 import { BottomNav, ActiveTab } from './components/Navigation/BottomNav';
@@ -26,6 +25,7 @@ import { MisReportes } from './components/Incident/MisReportes';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useI18n } from './hooks/useI18n';
 import { haversineDistance } from './utils/distance';
+import { Locate } from 'lucide-react';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TopControls } from './components/TopControls';
@@ -214,33 +214,15 @@ const MainApp: React.FC = () => {
         }
       }, [navigateAfterGps, userCoords, nearestPoint, selectedCategoryId]);
 
-      // Get the selected category object
-  const activeCategoryObj = useMemo(() => {
-    if (!selectedCategoryId) {
-      return null;
-    }
-    return (
-      categories.find((category) => category.id === selectedCategoryId) || null
-    );
-  }, [categories, selectedCategoryId]);
+          // Request GPS and navigate to nearest point in Google Maps
+          const handleRequestGpsAndNavigate = useCallback(() => {
+            if (selectedCategoryId) {
+              setNavigateAfterGps(true);
+            }
+            requestGps();
+          }, [requestGps, selectedCategoryId]);
 
-  // Guide character action handler
-    const handleGuideAction = useCallback(
-      (action: string, message?: string) => {
-        console.log('[Guide] Action:', action, 'Message:', message);
-      },
-      []
-    );
-
-    // Request GPS and navigate to nearest point in Google Maps
-    const handleRequestGpsAndNavigate = useCallback(() => {
-      if (selectedCategoryId) {
-        setNavigateAfterGps(true);
-      }
-      requestGps();
-    }, [requestGps, selectedCategoryId]);
-
-    // IMPORTANT: All Hooks are declared above this conditional.
+          // IMPORTANT: All Hooks are declared above this conditional.
   if (showWelcome) {
     return (
       <WelcomeScreen onComplete={handleWelcomeComplete} language={language} />
@@ -330,32 +312,30 @@ const MainApp: React.FC = () => {
                       </p>
                     </div>
                     {selectedCategoryId && (
-                      <button
-                        onClick={() => setSelectedCategoryId(null)}
-                        className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-white/10 px-2.5 py-1 rounded-lg border border-white/20"
-                      >
-                        Restablecer filtro (
-                        {categories.find(
-                          (category) => category.id === selectedCategoryId
-                        )?.name[language] || selectedCategoryId}
-                        ) ✕
-                      </button>
-                    )}
+                                          <div className="flex items-center gap-2">
+                                            <button
+                                              onClick={handleRequestGpsAndNavigate}
+                                              className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-uncp-verde/20 px-2.5 py-1 rounded-lg border border-uncp-verde/50 flex items-center gap-1.5"
+                                              title="Usar GPS y navegar al punto más cercano"
+                                            >
+                                              <Locate className="w-3.5 h-3.5" />
+                                              <span>GPS → Maps</span>
+                                            </button>
+                                            <button
+                                              onClick={() => setSelectedCategoryId(null)}
+                                              className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-white/10 px-2.5 py-1 rounded-lg border border-white/20"
+                                            >
+                                              Restablecer filtro (
+                                              {categories.find(
+                                                (category) => category.id === selectedCategoryId
+                                              )?.name[language] || selectedCategoryId}
+                                              ) ✕
+                                            </button>
+                                          </div>
+                                        )}
                   </div>
                 </div>
-                <EnhancedNearestPointBanner
-                                                  nearestPoint={nearestPoint}
-                                                  category={activeCategoryObj}
-                                                  userCoords={userCoords}
-                                                  language={language}
-                                                  onOpenPoint={() => {}}
-                                                  onSelectReferenceSpot={setManualReference}
-                                                  onRequestGps={handleRequestGpsAndNavigate}
-                                                  gpsStatus={gpsStatus}
-                                                  eligiblePoints={eligiblePoints}
-                                                  onGuideAction={handleGuideAction}
-                                                />
-                <CampusMap
+                                <CampusMap
                   points={points}
                   categories={categories}
                   selectedCategoryId={selectedCategoryId}
