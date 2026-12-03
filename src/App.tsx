@@ -26,6 +26,7 @@ import { useGeolocation } from './hooks/useGeolocation';
 import { useI18n } from './hooks/useI18n';
 import { haversineDistance } from './utils/distance';
 import { PWAInstallButton } from './components/PWAInstallButton';
+import { PWAUpdatePrompt } from './components/PWAUpdatePrompt';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TopControls } from './components/TopControls';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -446,6 +447,8 @@ const MainApp: React.FC = () => {
           <Route index element={<Navigate to="/clasificador" replace />} />
         </Routes>
         </main>
+        {/* PWA Update Prompt */}
+        <PWAUpdatePrompt />
         {/* Bottom navigation */}
         <BottomNav
           activeTab={activeTab}

@@ -89,15 +89,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -114,15 +109,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "Sin techo, pintados de blanco",
+    "observations": "Sin techo, pintados de blanco\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -139,15 +129,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -164,15 +149,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "malo",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado y un tacho roto",
+    "observations": "Sin techo, despintado y un tacho roto\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -229,15 +209,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -329,15 +304,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "Techado, despintado y con stickers",
+    "observations": "Techado, despintado y con stickers\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -354,15 +324,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Techado, despintado y con stickers",
+    "observations": "Techado, despintado y con stickers\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       },
@@ -419,15 +384,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -484,15 +444,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -509,15 +464,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "escalones",
-    "observations": "3 módulos",
+    "observations": "3 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -564,15 +514,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "escalones",
-    "observations": "3 módulos",
+    "observations": "3 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       },
@@ -624,15 +569,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "escalones",
-    "observations": "3 módulos",
+    "observations": "3 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -649,15 +589,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -674,15 +609,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -699,15 +629,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "3 módulos",
+    "observations": "3 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       },
@@ -729,15 +654,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -754,15 +674,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -779,15 +694,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -804,15 +714,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -829,15 +734,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -854,15 +754,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -879,15 +774,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -904,15 +794,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -969,15 +854,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       },
@@ -1029,15 +909,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       },
@@ -1059,15 +934,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1124,15 +994,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "Sin techo, pintado",
+    "observations": "Sin techo, pintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1149,15 +1014,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1214,15 +1074,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1279,15 +1134,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1304,15 +1154,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1329,15 +1174,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1354,15 +1194,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1379,15 +1214,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "Sin techo, despintado",
+    "observations": "Sin techo, despintado\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1444,7 +1274,7 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "Techado 5 módulos",
+    "observations": "Techado 5 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "plastico",
@@ -1484,15 +1314,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1549,15 +1374,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1574,15 +1394,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "bueno",
     "accessibility": "nivel",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
@@ -1599,15 +1414,10 @@
     "photoUrl": "/images/backgrounds/punto-acopio-bg.png",
     "conservationState": "regular",
     "accessibility": "escalones",
-    "observations": "2 módulos",
+    "observations": "2 módulos\n\nAntes tenía tacho de inorgánicos (gris), reemplazado por tachos específicos según residuos reciclables/no aprovechables.",
     "bins": [
       {
         "categoryId": "organico",
-        "quantity": 1,
-        "condition": "fair"
-      },
-      {
-        "categoryId": "inorganico",
         "quantity": 1,
         "condition": "fair"
       }
