@@ -14,8 +14,8 @@ export const UNCP_CAMPUS_CENTER = {
 };
 
 export const UNCP_CAMPUS_BOUNDS: [[number, number], [number, number]] = [
-  [-12.0355, -75.2405], // Southwest - padded to include all points
-  [-12.0300, -75.2330], // Northeast - padded to include all points
+  [-12.0350, -75.2402], // Southwest - tight bounds around all points (~50m padding)
+  [-12.0303, -75.2330], // Northeast - tight bounds around all points (~50m padding)
 ];
 
 export const CAMPUS_REFERENCE_SPOTS: CampusReferenceSpot[] = [

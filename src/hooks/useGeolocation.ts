@@ -8,6 +8,7 @@ interface GeolocationState {
   errorMessage: string | null;
   permissionState: PermissionState | 'prompt' | 'unsupported';
   requestGps: () => void;
+  getCurrentPosition: () => void;
   setManualReference: (spotId: string) => void;
   referenceSpots: typeof CAMPUS_REFERENCE_SPOTS;
   clearError: () => void;
@@ -61,85 +62,151 @@ export function useGeolocation(): GeolocationState {
   }, []);
 
   // Start watching position with watchPosition for continuous updates
-  const startWatching = useCallback(() => {
-    if (!navigator.geolocation) {
-      setGpsStatus('error');
-      setErrorMessage('Tu navegador no soporta geolocalización.');
-      return;
-    }
-
-    // Check permission state first
-    if (permissionState === 'denied') {
-      setGpsStatus('blocked');
-      setErrorMessage('El acceso a la ubicación está bloqueado. Habilítalo en la configuración del navegador.');
-      return;
-    }
-
-    // Clear any existing watch
-    stopWatching();
-
-    if (retryTimeoutRef.current) {
-      clearTimeout(retryTimeoutRef.current);
-    }
-
-    setGpsStatus('searching');
-    setErrorMessage(null);
-
-    // Use watchPosition for continuous GPS updates
-    watchIdRef.current = navigator.geolocation.watchPosition(
-      (position) => {
-        const lat = position.coords.latitude;
-        const lng = position.coords.longitude;
-        const accuracy = position.coords.accuracy;
-
-        // Validate position (not 0,0, reasonable bounds, reasonable accuracy)
-        const isValidPosition = 
-          !(lat === 0 && lng === 0) &&
-          lat >= -90 && lat <= 90 &&
-          lng >= -180 && lng <= 180 &&
-          accuracy <= 1000; // Accept up to 1km accuracy
-
-        if (isValidPosition) {
-          setCoords({
-            lat,
-            lng,
-            accuracy,
-            isCustomReference: false,
-          });
-          setGpsStatus('active');
-          setErrorMessage(null);
-        } else {
-          setGpsStatus('error');
-          setErrorMessage('Posición GPS no válida. Intenta de nuevo.');
-        }
-      },
-      (error) => {
-        if (error.code === error.PERMISSION_DENIED) {
-          setGpsStatus('denied');
-          setErrorMessage('Permiso de ubicación no concedido. Puedes usar los puntos de referencia del campus.');
-        } else if (error.code === error.TIMEOUT) {
-          setGpsStatus('error');
-          setErrorMessage('Tiempo de espera agotado. Intenta de nuevo.');
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          setGpsStatus('error');
-          setErrorMessage('Ubicación no disponible. Verifica la configuración de GPS.');
-        } else {
-          setGpsStatus('error');
-          setErrorMessage('No se pudo obtener la ubicación.');
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0, // Force fresh GPS reading
+    const startWatching = useCallback(() => {
+      if (!navigator.geolocation) {
+        setGpsStatus('error');
+        setErrorMessage('Tu navegador no soporta geolocalización.');
+        return;
       }
-    );
-  }, [permissionState, stopWatching]);
 
-  // Request GPS - starts watching
-  const requestGps = useCallback(() => {
-    startWatching();
-  }, [startWatching]);
+      // Check permission state first
+      if (permissionState === 'denied') {
+        setGpsStatus('blocked');
+        setErrorMessage('El acceso a la ubicación está bloqueado. Habilítalo en la configuración del navegador.');
+        return;
+      }
+
+      // Clear any existing watch
+      stopWatching();
+
+      if (retryTimeoutRef.current) {
+        clearTimeout(retryTimeoutRef.current);
+      }
+
+      setGpsStatus('searching');
+      setErrorMessage(null);
+
+      // Use watchPosition for continuous GPS updates
+      watchIdRef.current = navigator.geolocation.watchPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const accuracy = position.coords.accuracy;
+
+          // Validate position (not 0,0, reasonable bounds, reasonable accuracy)
+          const isValidPosition = 
+            !(lat === 0 && lng === 0) &&
+            lat >= -90 && lat <= 90 &&
+            lng >= -180 && lng <= 180 &&
+            accuracy <= 1000; // Accept up to 1km accuracy
+
+          if (isValidPosition) {
+            setCoords({
+              lat,
+              lng,
+              accuracy,
+              isCustomReference: false,
+            });
+            setGpsStatus('active');
+            setErrorMessage(null);
+          } else {
+            setGpsStatus('error');
+            setErrorMessage('Posición GPS no válida. Intenta de nuevo.');
+          }
+        },
+        (error) => {
+          if (error.code === error.PERMISSION_DENIED) {
+            setGpsStatus('denied');
+            setErrorMessage('Permiso de ubicación no concedido. Puedes usar los puntos de referencia del campus.');
+          } else if (error.code === error.TIMEOUT) {
+            setGpsStatus('error');
+            setErrorMessage('Tiempo de espera agotado. Intenta de nuevo.');
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            setGpsStatus('error');
+            setErrorMessage('Ubicación no disponible. Verifica la configuración de GPS.');
+          } else {
+            setGpsStatus('error');
+            setErrorMessage('No se pudo obtener la ubicación.');
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 15000,
+          maximumAge: 0, // Force fresh GPS reading
+        }
+      );
+    }, [permissionState, stopWatching]);
+
+    // Fast one-time position fix for "show nearest point" - uses getCurrentPosition
+    const getCurrentPosition = useCallback(() => {
+      if (!navigator.geolocation) {
+        setGpsStatus('error');
+        setErrorMessage('Tu navegador no soporta geolocalización.');
+        return;
+      }
+
+      if (permissionState === 'denied') {
+        setGpsStatus('blocked');
+        setErrorMessage('El acceso a la ubicación está bloqueado. Habilítalo en la configuración del navegador.');
+        return;
+      }
+
+      setGpsStatus('searching');
+      setErrorMessage(null);
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          const accuracy = position.coords.accuracy;
+
+          const isValidPosition = 
+            !(lat === 0 && lng === 0) &&
+            lat >= -90 && lat <= 90 &&
+            lng >= -180 && lng <= 180 &&
+            accuracy <= 1000;
+
+          if (isValidPosition) {
+            setCoords({
+              lat,
+              lng,
+              accuracy,
+              isCustomReference: false,
+            });
+            setGpsStatus('active');
+            setErrorMessage(null);
+          } else {
+            setGpsStatus('error');
+            setErrorMessage('Posición GPS no válida. Intenta de nuevo.');
+          }
+        },
+        (error) => {
+          if (error.code === error.PERMISSION_DENIED) {
+            setGpsStatus('denied');
+            setErrorMessage('Permiso de ubicación no concedido. Puedes usar los puntos de referencia del campus.');
+          } else if (error.code === error.TIMEOUT) {
+            setGpsStatus('error');
+            setErrorMessage('Tiempo de espera agotado. Intenta de nuevo.');
+          } else if (error.code === error.POSITION_UNAVAILABLE) {
+            setGpsStatus('error');
+            setErrorMessage('Ubicación no disponible. Verifica la configuración de GPS.');
+          } else {
+            setGpsStatus('error');
+            setErrorMessage('No se pudo obtener la ubicación.');
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000, // Faster timeout for one-time fix
+          maximumAge: 30000, // Accept cached position up to 30s old for speed
+        }
+      );
+    }, [permissionState]);
+
+    // Request GPS - starts watching (for continuous tracking)
+    const requestGps = useCallback(() => {
+      startWatching();
+    }, [startWatching]);
 
   // Manual reference selection - stops GPS watching
   const setManualReference = useCallback((spotId: string) => {
@@ -165,13 +232,14 @@ export function useGeolocation(): GeolocationState {
   }, [stopWatching]);
 
   return {
-    coords,
-    gpsStatus,
-    errorMessage,
-    permissionState,
-    requestGps,
-    setManualReference,
-    referenceSpots: CAMPUS_REFERENCE_SPOTS,
-    clearError,
-  };
+      coords,
+      gpsStatus,
+      errorMessage,
+      permissionState,
+      requestGps,
+      getCurrentPosition,
+      setManualReference,
+      referenceSpots: CAMPUS_REFERENCE_SPOTS,
+      clearError,
+    };
 }

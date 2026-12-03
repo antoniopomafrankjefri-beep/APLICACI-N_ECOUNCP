@@ -128,7 +128,7 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 animate-in fade-in duration-200">
       <div
-        className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl max-h-[85vh] overflow-y-auto shadow-2xl border border-neutral-200 flex flex-col"
+        className="w-full max-w-lg bg-white rounded-t-3xl sm:rounded-2xl max-h-[85vh] overflow-y-auto shadow-2xl border border-neutral-500 flex flex-col"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -162,11 +162,11 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
               <span className="px-3 py-1.5 rounded-lg bg-uncp-verde font-black text-sm tracking-wider uppercase shadow-sm flex items-center gap-1.5">
                 {point.code}
                 {isNearest && (
-                  <span className="px-2 py-0.5 rounded-full bg-uncp-dorado text-uncp-dorado-dark/95 font-bold text-xs flex items-center gap-1 shadow-sm">
-                    <Star className="w-3 h-3 fill-current" />
-                    {t('nearest_point_badge')}
-                  </span>
-                )}
+                                  <span className="px-2 py-0.5 rounded-full font-bold text-xs flex items-center gap-1 shadow-sm" style={{ backgroundColor: '#FDE68A', color: '#1F2937', border: '1.5px solid #F59E0B' }}>
+                                    <Star className="w-3 h-3 fill-current" />
+                                    {t('nearest_point_badge')}
+                                  </span>
+                                )}
               </span>
             </div>
 
@@ -206,13 +206,13 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
           </div>
 
           {/* Bins in this point - Improved layout */}
-          <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-200">
+          <div className="bg-neutral-50 p-4 rounded-2xl border border-neutral-400">
             <div className="flex items-center justify-between mb-3">
               <h4 className="text-xs font-bold text-text-secondary uppercase tracking-wider flex items-center gap-1.5">
                 <Layers className="w-4 h-4" />
                 {t('bins_in_point')}
               </h4>
-              <span className="text-xs text-text-tertiary bg-white px-2 py-0.5 rounded-full border border-neutral-200">
+              <span className="text-xs text-text-tertiary bg-white px-2 py-0.5 rounded-full border border-neutral-400">
                 {binsByCategory.size} {t('category_count', { count: binsByCategory.size })}
               </span>
             </div>
@@ -220,7 +220,7 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
               {Array.from(binsByCategory.entries()).map(([categoryId, data], idx) => {
                 const category = data.category;
                 return (
-                  <div key={categoryId} className="flex items-center justify-between p-3 bg-white rounded-xl border border-neutral-200 hover:border-uncp-verde/50 hover:shadow-sm transition-all duration-200">
+                  <div key={categoryId} className="flex items-center justify-between p-3 bg-white rounded-xl border border-neutral-400 hover:border-uncp-verde/50 hover:shadow-sm transition-all duration-200">
                     <div className="flex items-center gap-3 min-w-0 flex-1">
                       <CategoryPill category={category} language={language} size="lg" />
                       <div className="min-w-0">
@@ -250,7 +250,7 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
 
           {/* Observations - Improved */}
           {point.observations && point.observations.trim() && (
-            <div className="p-4 rounded-2xl bg-uncp-verde-pale/30 border border-uncp-verde/20">
+            <div className="p-4 rounded-2xl bg-uncp-verde-pale/30 border border-neutral-400">
               <div className="flex items-start gap-3">
                 <div className="flex-shrink-0 w-8 h-8 rounded-xl bg-white/80 flex items-center justify-center shadow-sm">
                   <Info className="w-4 h-4 text-uncp-verde" />
@@ -269,7 +269,7 @@ export const PointDetailModal: React.FC<PointDetailModalProps> = ({
 
           {/* Distance info - clarify straight line vs route */}
           {distanceMeters !== null && (
-            <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200">
+            <div className="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-400">
               <div className="flex items-center gap-2 text-xs text-text-secondary mb-1.5">
                 <Info className="w-3.5 h-3.5 text-uncp-dorado flex-shrink-0" />
                 <span className="font-medium text-text-primary">{t('distance_info_title')}</span>

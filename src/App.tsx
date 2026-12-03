@@ -25,7 +25,6 @@ import { MisReportes } from './components/Incident/MisReportes';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useI18n } from './hooks/useI18n';
 import { haversineDistance } from './utils/distance';
-import { Locate } from 'lucide-react';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { TopControls } from './components/TopControls';
@@ -64,11 +63,12 @@ const MainApp: React.FC = () => {
 
   // User geolocation
   const {
-    coords: userCoords,
-    gpsStatus,
-    requestGps,
-    setManualReference,
-  } = useGeolocation();
+      coords: userCoords,
+      gpsStatus,
+      requestGps,
+      getCurrentPosition,
+      setManualReference,
+    } = useGeolocation();
 
   // Typed data from JSON
   const categories: Category[] = categoriesData as Category[];
@@ -84,13 +84,10 @@ const MainApp: React.FC = () => {
       const [showIncidentModal, setShowIncidentModal] = useState(false);
       const [incidentPointId, setIncidentPointId] = useState<string | null>(null);
 
-      // Reopen drawer state
-      const [reopenDrawer, setReopenDrawer] = useState(false);
-    
-      // Navigation after GPS flag
-      const [navigateAfterGps, setNavigateAfterGps] = useState(false);
+            // Reopen drawer state
+            const [reopenDrawer, setReopenDrawer] = useState(false);
 
-    // PWA Install state
+          // PWA Install state
   const { isInstallable, isInstalled, install } = usePWAInstall();
   const isOnline = useOnlineStatus();
 
@@ -154,14 +151,16 @@ const MainApp: React.FC = () => {
       }
     }, [returnTo, isRegistered, profile, authLoading]);
 
-    // Transition from classifier to map filtered by category
-  const handleFindOnMap = useCallback(
-    (categoryId: string) => {
-      setSelectedCategoryId(categoryId);
-      setActiveTab('map');
-    },
-    []
-  );
+    // Transition from classifier to map filtered by category AND request GPS to find nearest point
+        const handleFindOnMap = useCallback(
+          (categoryId: string) => {
+            setSelectedCategoryId(categoryId);
+            setActiveTab('map');
+            // Fast GPS fix for nearest point (uses getCurrentPosition for speed)
+            getCurrentPosition();
+          },
+          [getCurrentPosition]
+        );
 
   // Filter disposal points by selected category
   const eligiblePoints = useMemo(() => {
@@ -202,27 +201,7 @@ const MainApp: React.FC = () => {
       return closest;
     }, [eligiblePoints, userCoords]);
 
-      // Auto-navigate to nearest point in Google Maps after GPS is obtained
-      useEffect(() => {
-        if (navigateAfterGps && userCoords && nearestPoint && selectedCategoryId) {
-          // Small delay to ensure state is settled
-          setTimeout(() => {
-            const url = `https://www.google.com/maps/dir/?api=1&destination=${nearestPoint.lat},${nearestPoint.lng}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
-            setNavigateAfterGps(false);
-          }, 300);
-        }
-      }, [navigateAfterGps, userCoords, nearestPoint, selectedCategoryId]);
-
-          // Request GPS and navigate to nearest point in Google Maps
-          const handleRequestGpsAndNavigate = useCallback(() => {
-            if (selectedCategoryId) {
-              setNavigateAfterGps(true);
-            }
-            requestGps();
-          }, [requestGps, selectedCategoryId]);
-
-          // IMPORTANT: All Hooks are declared above this conditional.
+        // IMPORTANT: All Hooks are declared above this conditional.
   if (showWelcome) {
     return (
       <WelcomeScreen onComplete={handleWelcomeComplete} language={language} />
@@ -312,26 +291,16 @@ const MainApp: React.FC = () => {
                       </p>
                     </div>
                     {selectedCategoryId && (
-                                          <div className="flex items-center gap-2">
-                                            <button
-                                              onClick={handleRequestGpsAndNavigate}
-                                              className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-uncp-verde/20 px-2.5 py-1 rounded-lg border border-uncp-verde/50 flex items-center gap-1.5"
-                                              title="Usar GPS y navegar al punto más cercano"
-                                            >
-                                              <Locate className="w-3.5 h-3.5" />
-                                              <span>GPS → Maps</span>
-                                            </button>
-                                            <button
-                                              onClick={() => setSelectedCategoryId(null)}
-                                              className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-white/10 px-2.5 py-1 rounded-lg border border-white/20"
-                                            >
-                                              Restablecer filtro (
-                                              {categories.find(
-                                                (category) => category.id === selectedCategoryId
-                                              )?.name[language] || selectedCategoryId}
-                                              ) ✕
-                                            </button>
-                                          </div>
+                                          <button
+                                            onClick={() => setSelectedCategoryId(null)}
+                                            className="self-start sm:self-auto text-xs font-semibold text-white hover:text-[#D4A017] bg-white/10 px-2.5 py-1 rounded-lg border border-white/20"
+                                          >
+                                            Restablecer filtro (
+                                            {categories.find(
+                                              (category) => category.id === selectedCategoryId
+                                            )?.name[language] || selectedCategoryId}
+                                            ) ✕
+                                          </button>
                                         )}
                   </div>
                 </div>

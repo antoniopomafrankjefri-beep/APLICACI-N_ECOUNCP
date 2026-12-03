@@ -52,6 +52,7 @@ export const CampusMap: React.FC<CampusMapProps> = ({
   const mapInstanceRef = useRef<L.Map | null>(null);
   const markersLayerRef = useRef<L.LayerGroup | null>(null);
   const userMarkerRef = useRef<L.Marker | null>(null);
+  const boundsFittedRef = useRef(false);
 
   const [activePoint, setActivePoint] = useState<DisposalPoint | null>(null);
   const [mapMode, setMapMode] = useState<'osm' | 'schematic'>('osm');
@@ -104,8 +105,8 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       markersLayerRef.current = markersGroup;
       mapInstanceRef.current = map;
 
-      // Custom zoom control
-      L.control.zoom({ position: 'bottomright' }).addTo(map);
+      // Custom zoom control - positioned top-right
+      L.control.zoom({ position: 'topright' }).addTo(map);
     }
 
     return () => {
@@ -139,11 +140,9 @@ export const CampusMap: React.FC<CampusMapProps> = ({
       // Custom HTML Marker Icon with VIVID category color identity - STATIC FIXED POSITION
       const markerHtml = `
         <div style="position: relative; display: flex; flex-direction: column; align-items: center; cursor: pointer; will-change: auto;">
-          ${
-            isNearest
-              ? `<div style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: #F59E0B; color: #451a03; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); white-space: nowrap; border: 2px solid #FBBF24;">★ ${t('nearest_point_badge')}</div>`
-              : ''
-          }
+          ${isNearest
+            ? `<div style="position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: #F59E0B; color: #451a03; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 9999px; box-shadow: 0 2px 8px rgba(0,0,0,0.25); white-space: nowrap; border: 2px solid #FBBF24;">★ ${t('nearest_point_badge')}</div>`
+            : ''}
           <div style="
             width: ${isNearest ? '42px' : '36px'};
             height: ${isNearest ? '42px' : '36px'};
@@ -191,6 +190,16 @@ export const CampusMap: React.FC<CampusMapProps> = ({
 
       marker.addTo(markersGroup);
     });
+
+    // Fit bounds to show all points on initial load (only once)
+    if (!boundsFittedRef.current) {
+      const allPoints = points.filter(p => p.active !== false);
+      if (allPoints.length > 0) {
+        const bounds = L.latLngBounds(allPoints.map(p => [p.lat, p.lng]));
+        map.fitBounds(bounds, { padding: [20, 20], maxZoom: 17 });
+      }
+      boundsFittedRef.current = true;
+    }
   }, [points, selectedCategoryId, nearestPointId, mapMode, t]);
 
   // Update User Location Marker on the Leaflet Map

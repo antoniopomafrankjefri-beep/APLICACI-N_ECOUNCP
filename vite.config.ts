@@ -11,7 +11,15 @@ export default defineConfig(() => {
       tailwindcss(),
       VitePWA({
         registerType: 'autoUpdate',
-        includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png', 'logos/uncp-logo.jpg', 'logos/fiq-logo.png'],
+        includeAssets: [
+          'favicon.ico',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+          'pwa-maskable-512x512.png',
+          'logos/uncp-logo.jpg',
+          'logos/fiq-logo.png'
+        ],
         manifest: {
           id: '/',
           name: 'EcoUNCP - Segregación y Puntos de Acopio UNCP',
@@ -30,26 +38,56 @@ export default defineConfig(() => {
               src: '/logos/ecouncp/ecouncp-logo-512.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'any',
+              purpose: 'any'
             },
             {
               src: '/logos/ecouncp/ecouncp-logo-192.png',
               sizes: '192x192',
               type: 'image/png',
-              purpose: 'any',
+              purpose: 'any'
+            },
+            {
+              src: '/logos/ecouncp/ecouncp-logo-144.png',
+              sizes: '144x144',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/logos/ecouncp/ecouncp-logo-96.png',
+              sizes: '96x96',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/logos/ecouncp/ecouncp-logo-72.png',
+              sizes: '72x72',
+              type: 'image/png',
+              purpose: 'any'
+            },
+            {
+              src: '/logos/ecouncp/ecouncp-logo-48.png',
+              sizes: '48x48',
+              type: 'image/png',
+              purpose: 'any'
             },
             {
               src: '/logos/ecouncp/ecouncp-logo-maskable-512.png',
               sizes: '512x512',
               type: 'image/png',
-              purpose: 'maskable',
+              purpose: 'maskable'
+            },
+            {
+              src: '/logos/ecouncp/ecouncp-logo-maskable-512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable'
             },
             {
               src: '/logos/ecouncp/apple-touch-icon.png',
               sizes: '180x180',
               type: 'image/png',
-              purpose: 'any',
-            },
+              purpose: 'any'
+            }
           ],
           shortcuts: [
             {
